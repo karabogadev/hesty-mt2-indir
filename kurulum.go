@@ -15,9 +15,9 @@ import (
 const orijinalKlasoru = ".orijinal"
 
 type kurulum struct {
-	e              *ekran
-	y              *Yama
-	kaynak, klasor string
+	e                       *ekran
+	y                       *Yama
+	kaynak, sonYama, klasor string
 }
 
 func (k *kurulum) yol(parca ...string) string {
@@ -32,15 +32,16 @@ func (k *kurulum) tamamla() error {
 	if b, err := os.ReadFile(k.yol(".kurulum.json")); err == nil {
 		json.Unmarshal(b, &d)
 	}
-	if d.Istenen == k.y.Surum && d.Yama == k.y.Kimlik && varMi(k.yol(clientAdi())) {
+	gomulu := k.y // indirirken yerine GitHub'daki daha yeni yama geçebilir
+	if d.Istenen == gomulu.Surum && d.Yama == gomulu.Kimlik && varMi(k.yol(clientAdi())) {
 		return nil
 	}
-	if d.Istenen != k.y.Surum || !varMi(k.yol(clientAdi())) {
+	if d.Istenen != gomulu.Surum || !varMi(k.yol(clientAdi())) {
 		kurulan, err := k.dosyalariKur()
 		if err != nil {
 			return err
 		}
-		d.Istenen, d.Kurulan = k.y.Surum, kurulan
+		d.Istenen, d.Kurulan = gomulu.Surum, kurulan
 	}
 	k.e.yaz(99, "Hesty MT2 ayarları yapılıyor")
 	if err := k.yamala(); err != nil {
@@ -49,7 +50,7 @@ func (k *kurulum) tamamla() error {
 	if err := k.ilkAyar(); err != nil {
 		return err
 	}
-	d.Yama = k.y.Kimlik
+	d.Yama = gomulu.Kimlik
 	b, _ := json.Marshal(d)
 	return os.WriteFile(k.yol(".kurulum.json"), b, 0o644)
 }
@@ -63,10 +64,10 @@ func (k *kurulum) dosyalariKur() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	surum, ozet, err := k.surumSec(paket, dosya)
-	if err != nil {
+	if err := k.surumSec(paket, dosya); err != nil {
 		return "", err
 	}
+	surum, ozet := k.y.Surum, k.y.Ozetler
 	indirilen := k.yol(".indirilen")
 	if err := os.MkdirAll(indirilen, 0o755); err != nil {
 		return "", err

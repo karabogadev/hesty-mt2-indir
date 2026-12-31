@@ -4,7 +4,7 @@
 Kullanım: yama/hazirla.py CLIENT_YAMA_KLASORU ORIJINAL_PACK_KLASORU ADRES SURUM
 Örnek:    yama/hazirla.py ../metin2-oyun/client-yama ../metin2-oyun/yedek wss://mt2.karaboga.dev 2026.12.31-shadowtest.4
 """
-import difflib, hashlib, json, os, re, shutil, subprocess, sys, tempfile, urllib.request, zipfile
+import base64, difflib, hashlib, json, os, re, subprocess, sys, tempfile, urllib.request, zipfile
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
 KOK = "https://git.old-metin2.com/api/packages/metin2/generic"
@@ -49,9 +49,6 @@ def main():
     if len(sys.argv) != 5:
         sys.exit(__doc__)
     betik, orijinal, adres, surum = sys.argv[1:]
-    icerik = os.path.join(BURASI, "icerik")
-    shutil.rmtree(icerik, ignore_errors=True)
-    os.makedirs(icerik)
     dosyalar = {}
     with tempfile.TemporaryDirectory() as gecici:
         subprocess.run([sys.executable, os.path.join(betik, "uygula.py"), orijinal, gecici, adres], check=True)
@@ -72,10 +69,7 @@ def main():
                     if metin and eski is not None:
                         farklar[ad] = {"orijinal": ozet(eski), "sonuc": ozet(yeni), "adimlar": adimlar(eski, yeni)}
                         continue
-                    kayit = ozet(yeni)[:12] + os.path.splitext(ad)[1]
-                    with open(os.path.join(icerik, kayit), "wb") as f:
-                        f.write(yeni)
-                    farklar[ad] = {"sonuc": ozet(yeni), "icerik": kayit}
+                    farklar[ad] = {"sonuc": ozet(yeni), "icerik": base64.b64encode(yeni).decode()}
                     if eski is not None:
                         farklar[ad]["orijinal"] = ozet(eski)
             dosyalar[pack] = farklar

@@ -4,55 +4,45 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"os"
-	"strings"
 	"time"
 )
 
 var errYok = errors.New("dosya depoda yok")
 
-// surumSec istenen sürümü, depodan kaldırıldıysa oradaki en yeni sürümü seçer.
-// Depo eski sürümleri kısa sürede siliyor.
-func (k *kurulum) surumSec(paket, dosya string) (string, map[string]string, error) {
+// surumSec, istenen sürüm depodan kaldırıldıysa yamayı son GitHub sürümündekiyle değiştirir; depo eski
+// sürümleri kısa sürede siliyor. İndirilenin özeti hep yamadan gelir, depodaki özet dosyasına güvenilmez.
+func (k *kurulum) surumSec(paket, dosya string) error {
 	k.e.yaz(0, "Oyun deposuna bağlanılıyor")
-	kok := k.kaynak + "/api/packages/metin2/generic/"
-	var tamam bool
-	var err error
+	if tamam, err := k.surumDepoda(paket, dosya); tamam || err != nil {
+		return err
+	}
+	if b, err := kucukIndir(k.sonYama); err == nil {
+		if y, err := yamaOku(b); err == nil && y.Surum != k.y.Surum {
+			k.y = y
+			if tamam, err := k.surumDepoda(paket, dosya); tamam || err != nil {
+				return err
+			}
+		}
+	}
+	return errors.New("oyunun bu sürümü depodan kaldırılmış; yeni başlatıcı sürümü çıkınca yeniden dene")
+}
+
+func (k *kurulum) surumDepoda(paket, dosya string) (bool, error) {
 	for _, p := range [][2]string{{paket, dosya}, {"client-data", "client-data.zip"}} {
-		if tamam, err = depodaVar(kok + p[0] + "/" + k.y.Surum + "/" + p[1]); err != nil {
-			return "", nil, fmt.Errorf("oyun deposuna ulaşılamadı, internetini kontrol et (%w)", err)
+		tamam, err := depodaVar(k.kaynak + "/api/packages/metin2/generic/" + p[0] + "/" + k.y.Surum + "/" + p[1])
+		if err != nil {
+			return false, fmt.Errorf("oyun deposuna ulaşılamadı, internetini kontrol et (%w)", err)
 		}
 		if !tamam {
-			break
+			return false, nil
 		}
 	}
-	if tamam {
-		return k.y.Surum, k.y.Ozetler, nil
-	}
-	b, err := kucukIndir(k.kaynak + "/api/v1/packages/metin2?type=generic&q=client-data&limit=20")
-	if err != nil {
-		return "", nil, err
-	}
-	var liste []struct{ Name, Version string }
-	if err := json.Unmarshal(b, &liste); err != nil {
-		return "", nil, err
-	}
-	for _, l := range liste {
-		if l.Name != "client-data" {
-			continue
-		}
-		o1, err1 := ozetIndir(kok + paket + "/" + l.Version + "/" + dosya + ".sha256")
-		o2, err2 := ozetIndir(kok + "client-data/" + l.Version + "/client-data.zip.sha256")
-		if err1 == nil && err2 == nil {
-			return l.Version, map[string]string{paket: o1, "client-data": o2}, nil
-		}
-	}
-	return "", nil, errors.New("oyun deposunda uygun sürüm kalmamış; siteden yeni başlatıcıyı indir")
+	return true, nil
 }
 
 func depodaVar(adres string) (bool, error) {
@@ -82,18 +72,6 @@ func kucukIndir(adres string) ([]byte, error) {
 		return nil, errors.New(r.Status)
 	}
 	return io.ReadAll(io.LimitReader(r.Body, 4<<20))
-}
-
-func ozetIndir(adres string) (string, error) {
-	b, err := kucukIndir(adres)
-	if err != nil {
-		return "", err
-	}
-	alan := strings.Fields(string(b))
-	if len(alan) == 0 || len(alan[0]) != 64 {
-		return "", errors.New("özet dosyası beklenen gibi değil")
-	}
-	return strings.ToLower(alan[0]), nil
 }
 
 // indir kopan bağlantıda kaldığı yerden sürer ve sonunda sha256'yı doğrular.

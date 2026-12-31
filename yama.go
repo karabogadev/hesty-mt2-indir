@@ -18,7 +18,7 @@ import (
 type Fark struct {
 	Orijinal string `json:"orijinal,omitempty"` // orijinalin sha256'sı; boşsa dosya pack'te yoktur
 	Sonuc    string `json:"sonuc"`              // yeni halin sha256'sı
-	Icerik   string `json:"icerik,omitempty"`   // dosyanın tamamı yama/icerik altındaki bu dosyadır
+	Icerik   []byte `json:"icerik,omitempty"`   // dosyanın tamamı (JSON'da base64)
 	Adimlar  []Adim `json:"adimlar,omitempty"`
 }
 
@@ -36,12 +36,8 @@ var errFarkli = errors.New("oyunun yeni sürümü bu başlatıcıyla uyuşmuyor;
 
 func (f Fark) uygula(eski []byte) ([]byte, error) {
 	var yeni []byte
-	if f.Icerik != "" {
-		b, err := gomulu.ReadFile("yama/icerik/" + f.Icerik)
-		if err != nil {
-			return nil, err
-		}
-		yeni = b
+	if f.Icerik != nil {
+		yeni = f.Icerik
 	} else {
 		if ozetle(eski) != f.Orijinal {
 			return nil, errFarkli

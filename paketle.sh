@@ -34,4 +34,5 @@ codesign --verify --strict "$APP"
 rm -f cikti/*.zip
 (cd "$G/win" && zip -qr - "Hesty MT2") > cikti/Hesty-MT2-Windows.zip
 (cd "$G/mac" && ditto -c -k --norsrc --keepParent "Hesty MT2" "$G/mac.zip") && mv "$G/mac.zip" cikti/Hesty-MT2-Mac.zip
-(cd cikti && shasum -a 256 *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)
+cp yama/yama.json cikti/ # depodan sürüm kalkınca eski başlatıcılar bunu okur
+(cd cikti && shasum -a 256 *.zip yama.json > SHA256SUMS.txt && cat SHA256SUMS.txt)

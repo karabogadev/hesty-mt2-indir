@@ -3,7 +3,7 @@
 package main
 
 import (
-	"embed"
+	_ "embed"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -16,8 +16,8 @@ import (
 	"strings"
 )
 
-//go:embed yama/yama.json yama/icerik
-var gomulu embed.FS
+//go:embed yama/yama.json
+var gomuluYama []byte
 
 // Yama, yama/hazirla.py tarafından üretilen yama.json dosyasıdır.
 type Yama struct {
@@ -30,15 +30,11 @@ type Yama struct {
 // Durum, kurulu olanı anlatır; oyun klasöründe saklanır.
 type Durum struct {
 	Istenen string `json:"istenen"` // başlatıcının istediği sürüm
-	Kurulan string `json:"kurulan"` // gerçekten kurulan sürüm (istenen kaldırılmışsa daha yenisi)
+	Kurulan string `json:"kurulan"` // gerçekten kurulan sürüm (istenen depodan kalkmışsa daha yenisi)
 	Yama    string `json:"yama"`
 }
 
-func yamaOku() (*Yama, error) {
-	b, err := gomulu.ReadFile("yama/yama.json")
-	if err != nil {
-		return nil, err
-	}
+func yamaOku(b []byte) (*Yama, error) {
 	y := new(Yama)
 	return y, json.Unmarshal(b, y)
 }
@@ -65,19 +61,20 @@ func clientAdi() string {
 func main() {
 	klasor := flag.String("klasor", "", "oyunun kurulacağı klasör (boşsa başlatıcının yanı)")
 	kaynak := flag.String("kaynak", "https://git.old-metin2.com", "oyun dosyalarının deposu")
+	sonYama := flag.String("yama", "https://github.com/karabogadev/hesty-mt2-indir/releases/latest/download/yama.json", "son sürümün yama dosyası")
 	durumDosyasi := flag.String("durum", "", "ilerlemenin yazılacağı dosya (Mac penceresi bunu okur)")
 	acma := flag.Bool("acma", false, "yalnızca kur, oyunu açma")
 	flag.Parse()
 
 	e := yeniEkran(*durumDosyasi)
-	if err := calis(e, *klasor, strings.TrimRight(*kaynak, "/"), !*acma); err != nil {
+	if err := calis(e, *klasor, strings.TrimRight(*kaynak, "/"), *sonYama, !*acma); err != nil {
 		e.hata(err)
 		os.Exit(1)
 	}
 	e.bitti()
 }
 
-func calis(e *ekran, klasor, kaynak string, ac bool) error {
+func calis(e *ekran, klasor, kaynak, sonYama string, ac bool) error {
 	// Aynı anda iki başlatıcı aynı klasöre yazmasın
 	kilit, err := net.Listen("tcp", "127.0.0.1:47391")
 	if err != nil {
@@ -90,11 +87,11 @@ func calis(e *ekran, klasor, kaynak string, ac bool) error {
 			return err
 		}
 	}
-	y, err := yamaOku()
+	y, err := yamaOku(gomuluYama)
 	if err != nil {
 		return fmt.Errorf("başlatıcı bozuk, yeniden indir: %w", err)
 	}
-	k := &kurulum{e: e, y: y, kaynak: kaynak, klasor: klasor}
+	k := &kurulum{e: e, y: y, kaynak: kaynak, sonYama: sonYama, klasor: klasor}
 	if err := k.tamamla(); err != nil {
 		return err
 	}

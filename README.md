@@ -20,16 +20,16 @@ Bu repoda ve sürümlerde oyun dosyası **yoktur**. Başlatıcı onları [Old Me
 deposundan oyuncunun bilgisayarına indirir, SHA-256 özetlerini doğrular ve server adresi ile giriş ekranı yamasını uygular.
 Kâr amacı yoktur; Metin2 adı ve oyun içeriği sahiplerine aittir. Gameforge veya Webzen ile bağlantısı yoktur.
 
-O depo eski sürümleri kısa sürede siler. İstenen sürüm kalkmışsa başlatıcı oradaki en yeni sürümü dener; yama o sürüme
-uymuyorsa durur ve yeni başlatıcı ister. O zaman aşağıdaki gibi yeni sürüm çıkarılır.
+O depo eski sürümleri kısa sürede siler. İstenen sürüm kalkmışsa başlatıcı, bu repodaki son sürümün `yama.json`
+dosyasına bakar ve oradaki sürümü, oradaki özetlerle doğrulayarak kurar. O da yoksa durur; depodaki hiçbir dosya özeti
+burada yayımlanmadan çalıştırılmaz. O zaman aşağıdaki gibi yeni sürüm çıkarılır; eski başlatıcılar da onu kullanır.
 
 ## Yeni sürüm çıkarma
 
 ```sh
 # 1. Yamayı yeniden üret (client-yama hesty-mt2 reposunda; son değer Old Metin2 client sürümü)
 yama/hazirla.py ../metin2-oyun/client-yama ../metin2-oyun/yedek wss://mt2.karaboga.dev 2026.12.31-shadowtest.4
-# 2. Etiketi gönder; GitHub paketleri yapar, Windows ve Mac'te gerçek kurulumla dener, sonra yayımlar
-git commit -am "Yeni client sürümü" && git tag v1.0.1 && git push origin main v1.0.1
+# 2. Gerçek dosyalarla dene: ./paketle.sh 1.0.2, sonra cikti/ içindeki paketi aç
+# 3. Etiketi gönder; GitHub paketleri yapar, Windows ve Mac'te dener, sonra yayımlar
+git commit -am "Yeni client sürümü" && git tag v1.0.2 && git push origin main v1.0.2
 ```
-
-Yerelde deneme: `go test ./...` ve `./paketle.sh 1.0.1`.

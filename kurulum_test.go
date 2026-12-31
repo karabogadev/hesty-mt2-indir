@@ -37,6 +37,7 @@ type depo struct {
 	kes      atomic.Int32      // bu kadar istekte bağlantıyı ortada kes
 	boz      atomic.Int32      // bu kadar istekte içeriği boz
 	aralik   atomic.Int32      // Range ile gelen istek sayısı
+	yeniYama *Yama             // GitHub'daki son sürüm
 }
 
 const surum = "1.0"
@@ -59,15 +60,15 @@ func kur(t *testing.T) (*depo, *kurulum) {
 		"client-data/1.0/client-data.zip": veri,
 	}}
 	d.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.Path, "/api/v1/packages/metin2") {
-			fmt.Fprint(w, `[{"name":"client-data","version":"2.0"}]`)
+		if r.URL.Path == "/yama.json" {
+			if d.yeniYama == nil {
+				http.NotFound(w, r)
+				return
+			}
+			json.NewEncoder(w).Encode(d.yeniYama)
 			return
 		}
 		ad := strings.TrimPrefix(r.URL.Path, "/api/packages/metin2/generic/")
-		if asil, ozetMi := strings.CutSuffix(ad, ".sha256"); ozetMi && d.dosyalar[asil] != nil {
-			fmt.Fprintf(w, "%s  dosya\n", ozetle(d.dosyalar[asil]))
-			return
-		}
 		b, var_ := d.dosyalar[ad]
 		if !var_ {
 			http.NotFound(w, r)
@@ -94,7 +95,7 @@ func kur(t *testing.T) (*depo, *kurulum) {
 		"serverinfo.py": {Orijinal: ozetle([]byte(eski)), Sonuc: ozetle([]byte(yeni)),
 			Adimlar: []Adim{{Kopya: &[2]int{0, 4}}, {Ekle: "HESTY\n"}, {Kopya: &[2]int{8, 3}}}},
 	}}}
-	return d, &kurulum{e: yeniEkran(filepath.Join(t.TempDir(), "durum")), y: y, kaynak: d.URL, klasor: filepath.Join(t.TempDir(), "şöyle bir klasör", "oyun")}
+	return d, &kurulum{e: yeniEkran(filepath.Join(t.TempDir(), "durum")), y: y, kaynak: d.URL, sonYama: d.URL + "/yama.json", klasor: filepath.Join(t.TempDir(), "şöyle bir klasör", "oyun")}
 }
 
 func packOku(t *testing.T, k *kurulum, ad string) string {
@@ -173,14 +174,22 @@ func TestSurekliBozukDosyaKurulmaz(t *testing.T) {
 	}
 }
 
-func TestDepodanKalkanSurumYerineYenisi(t *testing.T) {
-	d, k := kur(t)
+func kaldir(d *depo) {
 	for ad, b := range d.dosyalar {
-		d.dosyalar[strings.Replace(ad, "/1.0/", "/2.0/", 1)] = b
 		if strings.Contains(ad, "/1.0/") {
+			d.dosyalar[strings.Replace(ad, "/1.0/", "/2.0/", 1)] = b
 			delete(d.dosyalar, ad)
 		}
 	}
+}
+
+func TestDepodanKalkanSurumYerineGitHubdakiYama(t *testing.T) {
+	d, k := kur(t)
+	kaldir(d)
+	yeni := *k.y
+	yeni.Surum, yeni.Kimlik = "2.0", "y2"
+	d.yeniYama = &yeni
+	eski := k.y
 	if err := k.tamamla(); err != nil {
 		t.Fatal(err)
 	}
@@ -190,6 +199,29 @@ func TestDepodanKalkanSurumYerineYenisi(t *testing.T) {
 	json.Unmarshal(b, &s)
 	if s.Kurulan != "2.0" || s.Istenen != "1.0" {
 		t.Fatalf("%+v", s)
+	}
+	d.Close() // sonraki açılış internet istememeli
+	k.y = eski
+	if err := k.tamamla(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Depodaki yeni sürüm, özeti GitHub'da yayımlanmadıysa kurulmaz
+func TestOzetiYayimlanmayanSurumKurulmaz(t *testing.T) {
+	d, k := kur(t)
+	kaldir(d)
+	if err := k.tamamla(); err == nil || varMi(k.yol(clientAdi())) {
+		t.Fatalf("doğrulanmamış sürüm kuruldu: %v", err)
+	}
+	yeni := *k.y
+	yeni.Surum, yeni.Ozetler = "2.0", map[string]string{"client-data": strings.Repeat("0", 64)}
+	for p := range k.y.Ozetler {
+		yeni.Ozetler[p] = strings.Repeat("0", 64)
+	}
+	d.yeniYama = &yeni
+	if err := k.tamamla(); err == nil || varMi(k.yol(clientAdi())) {
+		t.Fatalf("özeti tutmayan sürüm kuruldu: %v", err)
 	}
 }
 
@@ -229,7 +261,7 @@ func TestArsivDisariYazamaz(t *testing.T) {
 
 // Yayındaki yama kendi içinde tutarlı mı
 func TestGomuluYama(t *testing.T) {
-	y, err := yamaOku()
+	y, err := yamaOku(gomuluYama)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -240,7 +272,7 @@ func TestGomuluYama(t *testing.T) {
 	}
 	for pack, farklar := range y.Dosyalar {
 		for ad, f := range farklar {
-			if f.Icerik != "" {
+			if f.Icerik != nil {
 				if _, err := f.uygula(nil); err != nil {
 					t.Errorf("%s/%s: %v", pack, ad, err)
 				}
