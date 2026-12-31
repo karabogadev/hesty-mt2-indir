@@ -21,6 +21,18 @@ There are **no** game files in this repo or in the launcher releases. The launch
 address, the login screen and the English texts. This is a non-profit project; the Metin2 name and the game content belong to their
 owners. It is not affiliated with Gameforge or Webzen.
 
+After the patch the launcher unpacks the compressed models and animations (`.gr2`) inside `pack/*.zip` once. The game would otherwise unpack
+them while it draws, which freezes the picture whenever a character or monster appears for the first time. The content stays the same and
+takes about 110 MB more. Raise `hizliSurum` in `hizlandir.go` when installed games have to go through this step again. For a game folder
+that was not installed by the launcher:
+
+```sh
+go run . -paketler -klasor ../metin2-oyun/client
+```
+
+On Windows the launcher also asks for the faster graphics chip on laptops with two of them, unless the player already chose one in the
+Windows graphics settings.
+
 When the wanted version is no longer in the depot, the launcher reads `yama.json` from the latest release of this repo and installs
 the version named there, checked against the sums given there. If that is missing too, it stops: no file from the depot runs unless its
 sum is published here. In that case publish a new release as shown below; old launchers use it as well.

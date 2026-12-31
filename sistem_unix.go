@@ -12,6 +12,8 @@ import (
 
 func ayir(c *exec.Cmd) { c.SysProcAttr = &syscall.SysProcAttr{Setsid: true} }
 
+func hizliEkranKarti(string) {}
+
 func bosAlan(klasor string) (uint64, error) {
 	var s syscall.Statfs_t
 	if err := syscall.Statfs(klasor, &s); err != nil {

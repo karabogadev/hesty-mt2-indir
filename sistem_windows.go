@@ -29,6 +29,15 @@ func bosAlan(klasor string) (uint64, error) {
 	return bos, nil
 }
 
+// hizliEkranKarti iki ekran kartlı dizüstünde oyunu güçlü karta verir. Windows ayarlarında oyun için
+// daha önce bir seçim yapıldıysa ona dokunmaz.
+func hizliEkranKarti(program string) {
+	const anahtar = `HKCU\Software\Microsoft\DirectX\UserGpuPreferences`
+	if exec.Command("reg", "query", anahtar, "/v", program).Run() != nil {
+		exec.Command("reg", "add", anahtar, "/v", program, "/t", "REG_SZ", "/d", "GpuPreference=2;", "/f").Run()
+	}
+}
+
 // oyunKlasoru başlatıcının yanındaki "oyun" klasörüdür; klasör bütün halinde taşınabilir.
 func oyunKlasoru() (string, error) {
 	yol, err := os.Executable()

@@ -36,10 +36,12 @@ func (k *kurulum) tamamla() error {
 		return err
 	}
 	gomulu := k.y // indirirken yerine GitHub'daki daha yeni yama geçebilir
-	if d.Istenen == gomulu.Surum && d.Yama == gomulu.Kimlik && varMi(k.yol(clientAdi())) {
+	kurulu := d.Istenen == gomulu.Surum && varMi(k.yol(clientAdi()))
+	yamali := kurulu && d.Yama == gomulu.Kimlik
+	if yamali && d.Hizli == hizliSurum {
 		return nil
 	}
-	if d.Istenen != gomulu.Surum || !varMi(k.yol(clientAdi())) {
+	if !kurulu {
 		kurulan, err := k.dosyalariKur()
 		if err != nil {
 			return err
@@ -49,14 +51,19 @@ func (k *kurulum) tamamla() error {
 		}
 		d.Istenen, d.Kurulan = gomulu.Surum, kurulan
 	}
-	k.e.yaz(99, "Setting up Hesty MT2")
-	if err := k.yamala(); err != nil {
-		return err
+	if !yamali {
+		k.e.yaz(99, "Setting up Hesty MT2")
+		if err := k.yamala(); err != nil {
+			return err
+		}
+		if err := k.ilkAyar(); err != nil {
+			return err
+		}
+		d.Yama, d.Hizli = gomulu.Kimlik, 0
 	}
-	if err := k.ilkAyar(); err != nil {
-		return err
+	if k.hizlandir() == nil { // olmazsa oyun yine açılır, sonraki açılışta yeniden denenir
+		d.Hizli = hizliSurum
 	}
-	d.Yama = gomulu.Kimlik
 	b, _ := json.Marshal(d)
 	return os.WriteFile(k.yol(".kurulum.json"), b, 0o644)
 }

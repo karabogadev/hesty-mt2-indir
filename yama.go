@@ -130,15 +130,19 @@ func farkEkle(y *zip.Writer, ad string, zaman time.Time, fark Fark, eski []byte)
 	if err != nil {
 		return fmt.Errorf("%s: %w", ad, err)
 	}
+	return zipEkle(y, zip.FileHeader{Name: ad, Modified: zaman}, yeni)
+}
+
+func zipEkle(y *zip.Writer, b zip.FileHeader, yeni []byte) error {
 	// Boyutlar baştan yazılır: oyunun zip okuyucusu sonradan gelen boyut bilgisini beklemiyor olabilir
 	var sikisik bytes.Buffer
 	s, _ := flate.NewWriter(&sikisik, flate.DefaultCompression)
 	s.Write(yeni)
 	s.Close()
-	w, err := y.CreateRaw(&zip.FileHeader{
-		Name: ad, Method: zip.Deflate, Modified: zaman, CRC32: crc32.ChecksumIEEE(yeni),
-		CompressedSize64: uint64(sikisik.Len()), UncompressedSize64: uint64(len(yeni)),
-	})
+	b.Flags &^= 0x8
+	b.Method, b.CRC32 = zip.Deflate, crc32.ChecksumIEEE(yeni)
+	b.CompressedSize64, b.UncompressedSize64 = uint64(sikisik.Len()), uint64(len(yeni))
+	w, err := y.CreateRaw(&b)
 	if err != nil {
 		return err
 	}

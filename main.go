@@ -32,6 +32,7 @@ type Durum struct {
 	Istenen string `json:"istenen"` // başlatıcının istediği sürüm
 	Kurulan string `json:"kurulan"` // gerçekten kurulan sürüm (istenen depodan kalkmışsa daha yenisi)
 	Yama    string `json:"yama"`
+	Hizli   int    `json:"hizli"` // paketleri elden geçiren hizliSurum
 }
 
 func yamaOku(b []byte) (*Yama, error) {
@@ -70,9 +71,18 @@ func main() {
 	sonYama := flag.String("yama", "https://github.com/karabogadev/hesty-mt2-indir/releases/latest/download/yama.json", "patch file of the latest release")
 	durumDosyasi := flag.String("durum", "", "file to write the progress to (read by the Mac window)")
 	acma := flag.Bool("acma", false, "only install, do not start the game")
+	yalnizPaketler := flag.Bool("paketler", false, "only prepare the pack files of the game in -klasor")
 	flag.Parse()
 
 	e := yeniEkran(*durumDosyasi)
+	if *yalnizPaketler {
+		if err := (&kurulum{e: e, klasor: *klasor}).hizlandir(); err != nil {
+			e.hata(err)
+			os.Exit(1)
+		}
+		e.bitti()
+		return
+	}
 	if err := calis(e, *klasor, strings.TrimRight(*kaynak, "/"), *sonYama, !*acma); err != nil {
 		e.hata(err)
 		os.Exit(1)
@@ -114,7 +124,12 @@ func oyunuAc(klasor string) error {
 		return err
 	}
 	defer kayit.Close()
-	c := exec.Command(filepath.Join(klasor, clientAdi()))
+	program, err := filepath.Abs(filepath.Join(klasor, clientAdi()))
+	if err != nil {
+		return err
+	}
+	hizliEkranKarti(program)
+	c := exec.Command(program)
 	c.Dir = klasor
 	c.Stdout, c.Stderr = kayit, kayit
 	ayir(c)
