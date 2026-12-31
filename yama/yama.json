@@ -1,0 +1,324 @@
+{
+ "surum": "2026.12.31-shadowtest.4",
+ "kimlik": "0d20dc28c13c5a08",
+ "dosyalar": {
+  "root.zip": {
+   "intrologin.py": {
+    "orijinal": "809843412a974e06e652600490bcfc339a48b57926d8a279366c659c8ef0b229",
+    "sonuc": "6f996e74f9fb5bc700dc078aa0976f1a58ab8849e931f353b4b1678a50973436",
+    "adimlar": [
+     {
+      "kopya": [
+       0,
+       322
+      ]
+     },
+     {
+      "ekle": "import hestygiris\n"
+     },
+     {
+      "kopya": [
+       322,
+       3298
+      ]
+     },
+     {
+      "ekle": "\thatirlaDenenen = None\n\thatirlaIsaretli = False\n"
+     },
+     {
+      "kopya": [
+       3620,
+       2493
+      ]
+     },
+     {
+      "ekle": "\t\t\t\tself.loginBoard.Hide(); self.hatirlaBoard.Hide()\n"
+     },
+     {
+      "kopya": [
+       6140,
+       822
+      ]
+     },
+     {
+      "ekle": "\n\t\tif self.hatirlaDenenen and self.hatirlaIsaretli:\n\t\t\thestygiris.Yaz(*self.hatirlaDenenen)\n\t\tself.hatirlaDenenen = None\n\t\tself.hatirlaBoard = None\n\t\tself.hatirlaKutu = None\n\t\tself.hatirlaTik = None\n\t\tself.muzikKutu = None\n\t\tself.muzikTik = None\n\t\tself.efektKutu = None\n\t\tself.efektTik = None\n"
+     },
+     {
+      "kopya": [
+       6962,
+       3910
+      ]
+     },
+     {
+      "ekle": "\t\tself.hatirlaDenenen = None\n"
+     },
+     {
+      "kopya": [
+       10872,
+       783
+      ]
+     },
+     {
+      "ekle": "\t\tself.hatirlaDenenen = None\n"
+     },
+     {
+      "kopya": [
+       11655,
+       2543
+      ]
+     },
+     {
+      "ekle": "\t\t\tself.hatirlaBoard = GetObject(\"RememberBoard\")\n\t\t\tself.hatirlaKutu = GetObject(\"RememberButton\")\n\t\t\tself.hatirlaTik = GetObject(\"RememberCheck\")\n\t\t\tself.muzikKutu = GetObject(\"MusicButton\")\n\t\t\tself.muzikTik = GetObject(\"MusicCheck\")\n\t\t\tself.efektKutu = GetObject(\"EffectButton\")\n\t\t\tself.efektTik = GetObject(\"EffectCheck\")\n"
+     },
+     {
+      "kopya": [
+       14198,
+       3249
+      ]
+     },
+     {
+      "ekle": "\n\t\tself.hatirlaKutu.SetEvent(ui.__mem_func__(self.__HatirlaTikla))\n\t\tself.muzikKutu.SetEvent(ui.__mem_func__(self.__MuzikTikla))\n\t\tself.efektKutu.SetEvent(ui.__mem_func__(self.__EfektTikla))\n\t\tself.__SesGoster()\n\t\tkimlik, sifre = hestygiris.Oku()\n\t\tself.__HatirlaAyarla(kimlik != \"\")\n\t\tself.idEditLine.SetText(kimlik)\n\t\tself.pwdEditLine.SetText(sifre)\n"
+     },
+     {
+      "kopya": [
+       17447,
+       4000
+      ]
+     },
+     {
+      "ekle": "\tdef __HatirlaAyarla(self, isaretli):\n\t\tself.hatirlaIsaretli = isaretli\n\t\tif isaretli:\n\t\t\tself.hatirlaTik.Show()\n\t\telse:\n\t\t\tself.hatirlaTik.Hide()\n\n\tdef __HatirlaTikla(self):\n\t\tself.__HatirlaAyarla(not self.hatirlaIsaretli)\n\t\tif not self.hatirlaIsaretli:\n\t\t\thestygiris.Sil()\n\n\tdef __SesGoster(self):\n\t\tfor tik, acik in ((self.muzikTik, hestygiris.MuzikAcik()), (self.efektTik, hestygiris.EfektAcik())):\n\t\t\tif acik:\n\t\t\t\ttik.Show()\n\t\t\telse:\n\t\t\t\ttik.Hide()\n\n\tdef __MuzikTikla(self):\n\t\thestygiris.MuzikDegistir()\n\t\tself.__SesGoster()\n\n\tdef __EfektTikla(self):\n\t\thestygiris.EfektDegistir()\n\t\tself.__SesGoster()\n\n"
+     },
+     {
+      "kopya": [
+       21447,
+       32
+      ]
+     },
+     {
+      "ekle": "\t\tself.hatirlaDenenen = None\n"
+     },
+     {
+      "kopya": [
+       21479,
+       2461
+      ]
+     },
+     {
+      "ekle": "\t\tself.loginBoard.Hide(); self.hatirlaBoard.Hide()\n"
+     },
+     {
+      "kopya": [
+       23965,
+       620
+      ]
+     },
+     {
+      "ekle": "\t\t\tself.loginBoard.Show(); self.hatirlaBoard.Show()\n"
+     },
+     {
+      "kopya": [
+       24611,
+       318
+      ]
+     },
+     {
+      "ekle": "\t\tself.loginBoard.Hide(); self.hatirlaBoard.Hide()\n"
+     },
+     {
+      "kopya": [
+       24954,
+       748
+      ]
+     },
+     {
+      "ekle": "\t\t\tself.loginBoard.Show(); self.hatirlaBoard.Show()\n"
+     },
+     {
+      "kopya": [
+       25728,
+       3590
+      ]
+     },
+     {
+      "ekle": "\t\t\tself.channelList.SelectItem(app.GetRandom(0, self.channelList.GetItemCount() - 1))\n"
+     },
+     {
+      "kopya": [
+       29400,
+       266
+      ]
+     },
+     {
+      "ekle": "\t\tself.loginBoard.Hide(); self.hatirlaBoard.Hide()\n"
+     },
+     {
+      "kopya": [
+       29691,
+       897
+      ]
+     },
+     {
+      "ekle": "\t\t\tself.loginBoard.Hide(); self.hatirlaBoard.Hide()\n"
+     },
+     {
+      "kopya": [
+       30614,
+       64
+      ]
+     },
+     {
+      "ekle": "\t\t\tself.loginBoard.Show(); self.hatirlaBoard.Show()\n"
+     },
+     {
+      "kopya": [
+       30704,
+       201
+      ]
+     },
+     {
+      "ekle": "\t\tif self.pwdEditLine.GetText():\n\t\t\tself.pwdEditLine.SetFocus()\n\t\telse:\n\t\t\tself.idEditLine.SetFocus()\n"
+     },
+     {
+      "kopya": [
+       30934,
+       7789
+      ]
+     },
+     {
+      "ekle": "\t\tself.hatirlaDenenen = (accountId, pwd)\n"
+     },
+     {
+      "kopya": [
+       38723,
+       184
+      ]
+     }
+    ]
+   },
+   "localeinfo.py": {
+    "orijinal": "ddb9e95e189ee6278845de88db78076449a88cd9cf253a37e6d1065fd218b17e",
+    "sonuc": "8dca0d7149e39aa925dd5d526ccad138a755771548ebe9f1f2cfccf9b26a09ab",
+    "adimlar": [
+     {
+      "kopya": [
+       0,
+       273
+      ]
+     },
+     {
+      "ekle": "APP_TITLE = \"Hesty MT2\"\n"
+     },
+     {
+      "kopya": [
+       294,
+       38690
+      ]
+     }
+    ]
+   },
+   "serverinfo.py": {
+    "orijinal": "6cb125c4e9098e0e88cc7dc8a33c1c48a5f3c32feb4a3cee854816ebd50506b6",
+    "sonuc": "2107a19e21cc6f2841fbd2a4dace4a4cd315045470c645d8a63dff317aadc235",
+    "adimlar": [
+     {
+      "ekle": "# Hesty MT2 server listesi. Adresi uygula.py yazar.\nADRES = \"wss://mt2.karaboga.dev\"\n"
+     },
+     {
+      "kopya": [
+       59,
+       156
+      ]
+     },
+     {
+      "ekle": "\t\t1: {\"uri\": f\"{ADRES}/auth\"},\n"
+     },
+     {
+      "kopya": [
+       298,
+       35
+      ]
+     },
+     {
+      "ekle": "\t\t\t\"name\": \"Hesty MT2\",\n\t\t\t\"channel\": {\n\t\t\t\t# Anahtarlar server'ın kanal numarası; kanal durumu bunlarla eşleşir\n\t\t\t\t1: {\"key\": 11, \"name\": \"CH1\", \"uri\": f\"{ADRES}/ch1\", \"state\": STATE_NONE},\n\t\t\t}\n"
+     },
+     {
+      "kopya": [
+       502,
+       5
+      ]
+     },
+     {
+      "kopya": [
+       903,
+       25
+      ]
+     },
+     {
+      "ekle": "\t10: {\"uri\": f\"{ADRES}/ch1\", \"mark\": \"10.tga\", \"symbol_path\": \"10\"},\n}\n"
+     }
+    ]
+   },
+   "hestygiris.py": {
+    "sonuc": "5b0b1aad4f241009c3747ea5f534cd6f083133381bacd0a95f987c5d3a038af3",
+    "icerik": "5b0b1aad4f24.py"
+   }
+  },
+  "locale_tr.zip": {
+   "locale/tr/ui/login.jpg": {
+    "sonuc": "d2915228e11e4e4cfd18247bd5b8e8c82dcd93dd74b122a0a9562ee8f1f5df88",
+    "icerik": "d2915228e11e.jpg",
+    "orijinal": "4a1667c91ba7ef8275f1688015b7ab9653e3f3b309fee582d7617016bde341c9"
+   },
+   "locale/tr/ui/loginwindow.py": {
+    "orijinal": "c65056a951944db0de9c917fb349c98ca5cc05ff39e2186f032926f18c0863a9",
+    "sonuc": "dce82044ed42d2c9d75000df4006b38bfcecb9414223800509c5b2710d94593a",
+    "adimlar": [
+     {
+      "kopya": [
+       0,
+       14616
+      ]
+     },
+     {
+      "ekle": "\t\t\t\"y\": (SCREEN_HEIGHT - 410 - 35 - 34),\n"
+     },
+     {
+      "kopya": [
+       14652,
+       766
+      ]
+     },
+     {
+      "ekle": "\t\t\t\"y\": (SCREEN_HEIGHT - 410 - 34),\n"
+     },
+     {
+      "kopya": [
+       15449,
+       1257
+      ]
+     },
+     {
+      "ekle": "\t\t\t\t},\n\t\t\t),\n\t\t},\n\n\t\t{\n\t\t\t\"name\": \"RememberBoard\", \"type\": \"thinboard\", \"x\": (SCREEN_WIDTH - 208) / 2, \"y\": SCREEN_HEIGHT - 342, \"width\": 208, \"height\": 30,\n\t\t\t\"children\":\n\t\t\t(\n\t\t\t\t{\n\t\t\t\t\t\"name\": \"RememberButton\", \"type\": \"button\", \"x\": 15, \"y\": 0, \"vertical_align\": \"center\",\n\t\t\t\t\t\"default_image\": \"d:/ymir work/ui/public/parameter_slot_00.sub\",\n\t\t\t\t\t\"over_image\": \"d:/ymir work/ui/public/parameter_slot_00.sub\",\n\t\t\t\t\t\"down_image\": \"d:/ymir work/ui/public/parameter_slot_00.sub\",\n\t\t\t\t\t\"children\":\n\t\t\t\t\t(\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\"name\": \"RememberCheck\", \"type\": \"image\", \"style\": (\"not_pick\",), \"x\": 0, \"y\": 0,\n\t\t\t\t\t\t\t\"horizontal_align\": \"center\", \"vertical_align\": \"center\",\n\t\t\t\t\t\t\t\"image\": \"d:/ymir work/ui/public/check_image.sub\",\n\t\t\t\t\t\t},\n\t\t\t\t\t),\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"name\": \"RememberText\", \"type\": \"text\", \"x\": 62, \"y\": 0,\n\t\t\t\t\t\"vertical_align\": \"center\", \"text_vertical_align\": \"center\", \"text\": \"Beni hatırla\",\n\t\t\t\t},\n\t\t\t),\n\t\t},\n\n\t\t{\n\t\t\t\"name\": \"VolumeBoard\", \"type\": \"thinboard\", \"x\": SCREEN_WIDTH - 208 - 12, \"y\": 12, \"width\": 208, \"height\": 30,\n\t\t\t\"children\":\n\t\t\t(\n\t\t\t\t{\n\t\t\t\t\t\"name\": \"MusicButton\", \"type\": \"button\", \"x\": 13, \"y\": 0, \"vertical_align\": \"center\",\n\t\t\t\t\t\"default_image\": \"d:/ymir work/ui/public/parameter_slot_00.sub\",\n\t\t\t\t\t\"over_image\": \"d:/ymir work/ui/public/parameter_slot_00.sub\",\n\t\t\t\t\t\"down_image\": \"d:/ymir work/ui/public/parameter_slot_00.sub\",\n\t\t\t\t\t\"children\":\n\t\t\t\t\t(\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\"name\": \"MusicCheck\", \"type\": \"image\", \"style\": (\"not_pick\",), \"x\": 0, \"y\": 0,\n\t\t\t\t\t\t\t\"horizontal_align\": \"center\", \"vertical_align\": \"center\",\n\t\t\t\t\t\t\t\"image\": \"d:/ymir work/ui/public/check_image.sub\",\n\t\t\t\t\t\t},\n\t\t\t\t\t),\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"name\": \"MusicText\", \"type\": \"text\", \"x\": 58, \"y\": 0,\n\t\t\t\t\t\"vertical_align\": \"center\", \"text_vertical_align\": \"center\", \"text\": \"Müzik\",\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"name\": \"EffectButton\", \"type\": \"button\", \"x\": 110, \"y\": 0, \"vertical_align\": \"center\",\n\t\t\t\t\t\"default_image\": \"d:/ymir work/ui/public/parameter_slot_00.sub\",\n\t\t\t\t\t\"over_image\": \"d:/ymir work/ui/public/parameter_slot_00.sub\",\n\t\t\t\t\t\"down_image\": \"d:/ymir work/ui/public/parameter_slot_00.sub\",\n\t\t\t\t\t\"children\":\n\t\t\t\t\t(\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\"name\": \"EffectCheck\", \"type\": \"image\", \"style\": (\"not_pick\",), \"x\": 0, \"y\": 0,\n\t\t\t\t\t\t\t\"horizontal_align\": \"center\", \"vertical_align\": \"center\",\n\t\t\t\t\t\t\t\"image\": \"d:/ymir work/ui/public/check_image.sub\",\n\t\t\t\t\t\t},\n\t\t\t\t\t),\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"name\": \"EffectText\", \"type\": \"text\", \"x\": 155, \"y\": 0,\n\t\t\t\t\t\"vertical_align\": \"center\", \"text_vertical_align\": \"center\", \"text\": \"Efekt\",\n"
+     },
+     {
+      "kopya": [
+       16706,
+       2314
+      ]
+     }
+    ]
+   },
+   "locale/tr/ui/serverlist.jpg": {
+    "sonuc": "d2915228e11e4e4cfd18247bd5b8e8c82dcd93dd74b122a0a9562ee8f1f5df88",
+    "icerik": "d2915228e11e.jpg",
+    "orijinal": "b2c0c00ed7398e799ff49c97ead4463e890cfee45e0733abcb735a5b4c8318bb"
+   }
+  }
+ },
+ "ozetler": {
+  "client-windows-amd64": "801885dcfd591bab419beb8d10a9d9131ae35dddd2fdf4fd16f0d575650eedd1",
+  "client-macos-arm64": "d7f27b36cf974e7bd2af3cd06ee43bb61cbabc46fc6ff28cbf8569be7310becc",
+  "client-macos-amd64": "645e8dc014b7f2226644e2fe3c980ee83df9eb4bd1253eac1addc2aa1cd7002f",
+  "client-data": "39280f0f721f13e26981dd5c8afd8e0e85959a042ccd3c93da8194b10f2e6209"
+ }
+}

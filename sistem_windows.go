@@ -1,0 +1,43 @@
+package main
+
+import (
+	"errors"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"syscall"
+	"unsafe"
+)
+
+func ayir(c *exec.Cmd) {
+	const ayrikSurec = 0x00000008 // DETACHED_PROCESS
+	c.SysProcAttr = &syscall.SysProcAttr{CreationFlags: ayrikSurec | syscall.CREATE_NEW_PROCESS_GROUP}
+}
+
+func bosAlan(klasor string) (uint64, error) {
+	p, err := syscall.UTF16PtrFromString(klasor)
+	if err != nil {
+		return 0, err
+	}
+	var bos uint64
+	r, _, err := syscall.NewLazyDLL("kernel32.dll").NewProc("GetDiskFreeSpaceExW").
+		Call(uintptr(unsafe.Pointer(p)), uintptr(unsafe.Pointer(&bos)), 0, 0)
+	if r == 0 {
+		return 0, err
+	}
+	return bos, nil
+}
+
+// oyunKlasoru başlatıcının yanındaki "oyun" klasörüdür; klasör bütün halinde taşınabilir.
+func oyunKlasoru() (string, error) {
+	yol, err := os.Executable()
+	if err != nil {
+		return "", err
+	}
+	// Zip'in içinden çift tıklanınca Windows başlatıcıyı geçici klasöre açar
+	if gecici := strings.ToLower(filepath.Clean(os.TempDir())); strings.HasPrefix(strings.ToLower(yol), gecici+`\`) {
+		return "", errors.New("önce zip dosyasını bir klasöre çıkar, sonra Hesty MT2'yi oradan aç")
+	}
+	return filepath.Join(filepath.Dir(yol), "oyun"), nil
+}

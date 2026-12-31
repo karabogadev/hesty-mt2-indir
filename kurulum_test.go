@@ -1,0 +1,250 @@
+package main
+
+import (
+	"archive/zip"
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+func zipYap(t *testing.T, dosyalar map[string]string) []byte {
+	t.Helper()
+	var b bytes.Buffer
+	z := zip.NewWriter(&b)
+	for ad, icerik := range dosyalar {
+		w, err := z.Create(ad)
+		if err != nil {
+			t.Fatal(err)
+		}
+		w.Write([]byte(icerik))
+	}
+	z.Close()
+	return b.Bytes()
+}
+
+// depo sahte Old Metin2 deposudur.
+type depo struct {
+	*httptest.Server
+	dosyalar map[string][]byte // paket/sürüm/dosya
+	kes      atomic.Int32      // bu kadar istekte bağlantıyı ortada kes
+	boz      atomic.Int32      // bu kadar istekte içeriği boz
+	aralik   atomic.Int32      // Range ile gelen istek sayısı
+}
+
+const surum = "1.0"
+
+func kur(t *testing.T) (*depo, *kurulum) {
+	t.Helper()
+	paket, dosya, err := clientPaketi()
+	if err != nil {
+		t.Skip(err)
+	}
+	eski := "bir\niki\nuc\n"
+	yeni := "bir\nHESTY\nuc\n"
+	veri := zipYap(t, map[string]string{
+		"pack/root.zip": string(zipYap(t, map[string]string{"serverinfo.py": eski, "diger.py": "aynen kalsin"})),
+		"pack/pc.zip":   strings.Repeat("oyun verisi ", 200000),
+		"BGM/a.mp3":     "muzik", "mouse.cfg": "0 0",
+	})
+	d := &depo{dosyalar: map[string][]byte{
+		paket + "/1.0/" + dosya:           zipYap(t, map[string]string{clientAdi(): "program"}),
+		"client-data/1.0/client-data.zip": veri,
+	}}
+	d.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/api/v1/packages/metin2") {
+			fmt.Fprint(w, `[{"name":"client-data","version":"2.0"}]`)
+			return
+		}
+		ad := strings.TrimPrefix(r.URL.Path, "/api/packages/metin2/generic/")
+		if asil, ozetMi := strings.CutSuffix(ad, ".sha256"); ozetMi && d.dosyalar[asil] != nil {
+			fmt.Fprintf(w, "%s  dosya\n", ozetle(d.dosyalar[asil]))
+			return
+		}
+		b, var_ := d.dosyalar[ad]
+		if !var_ {
+			http.NotFound(w, r)
+			return
+		}
+		if r.Header.Get("Range") != "" {
+			d.aralik.Add(1)
+		}
+		if r.Method == http.MethodGet && len(b) > 1000 && d.boz.Add(-1) >= 0 {
+			b = append([]byte("bozuk"), b[5:]...)
+		}
+		if r.Method == http.MethodGet && len(b) > 1000 && d.kes.Add(-1) >= 0 {
+			w.Header().Set("Content-Length", fmt.Sprint(len(b)))
+			w.Write(b[:len(b)/2])
+			w.(http.Flusher).Flush()
+			panic(http.ErrAbortHandler)
+		}
+		http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(b))
+	}))
+	t.Cleanup(d.Close)
+	y := &Yama{Surum: surum, Kimlik: "y1", Ozetler: map[string]string{
+		paket: ozetle(d.dosyalar[paket+"/1.0/"+dosya]), "client-data": ozetle(veri),
+	}, Dosyalar: map[string]map[string]Fark{"root.zip": {
+		"serverinfo.py": {Orijinal: ozetle([]byte(eski)), Sonuc: ozetle([]byte(yeni)),
+			Adimlar: []Adim{{Kopya: &[2]int{0, 4}}, {Ekle: "HESTY\n"}, {Kopya: &[2]int{8, 3}}}},
+	}}}
+	return d, &kurulum{e: yeniEkran(filepath.Join(t.TempDir(), "durum")), y: y, kaynak: d.URL, klasor: filepath.Join(t.TempDir(), "şöyle bir klasör", "oyun")}
+}
+
+func packOku(t *testing.T, k *kurulum, ad string) string {
+	t.Helper()
+	z, err := zip.OpenReader(k.yol("pack", "root.zip"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer z.Close()
+	f, err := z.Open(ad)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	var b bytes.Buffer
+	b.ReadFrom(f)
+	return b.String()
+}
+
+func dogrula(t *testing.T, k *kurulum) {
+	t.Helper()
+	if s := packOku(t, k, "serverinfo.py"); s != "bir\nHESTY\nuc\n" {
+		t.Fatalf("yama uygulanmamış: %q", s)
+	}
+	if s := packOku(t, k, "diger.py"); s != "aynen kalsin" {
+		t.Fatalf("diğer dosya değişmiş: %q", s)
+	}
+	for _, ad := range []string{clientAdi(), "config.json", "pack/pc.zip", "BGM/a.mp3", "mark"} {
+		if !varMi(k.yol(ad)) {
+			t.Fatalf("%s yok", ad)
+		}
+	}
+	if varMi(k.yol(".indirilen")) {
+		t.Fatal("indirilen arşivler silinmemiş")
+	}
+}
+
+func TestIlkKurulumVeTekrar(t *testing.T) {
+	d, k := kur(t)
+	if err := k.tamamla(); err != nil {
+		t.Fatal(err)
+	}
+	dogrula(t, k)
+	d.Close() // ikinci açılış internet istememeli
+	if err := k.tamamla(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestKopanBaglantiKaldigiYerdenSurer(t *testing.T) {
+	d, k := kur(t)
+	d.kes.Store(1)
+	if err := k.tamamla(); err != nil {
+		t.Fatal(err)
+	}
+	dogrula(t, k)
+	if d.aralik.Load() == 0 {
+		t.Fatal("baştan indirdi")
+	}
+}
+
+func TestBozukInenDosyaYenidenIner(t *testing.T) {
+	d, k := kur(t)
+	d.boz.Store(1)
+	if err := k.tamamla(); err != nil {
+		t.Fatal(err)
+	}
+	dogrula(t, k)
+}
+
+func TestSurekliBozukDosyaKurulmaz(t *testing.T) {
+	d, k := kur(t)
+	d.boz.Store(100)
+	if err := k.tamamla(); err == nil || varMi(k.yol("pack", "pc.zip")) {
+		t.Fatalf("bozuk dosya kuruldu: %v", err)
+	}
+}
+
+func TestDepodanKalkanSurumYerineYenisi(t *testing.T) {
+	d, k := kur(t)
+	for ad, b := range d.dosyalar {
+		d.dosyalar[strings.Replace(ad, "/1.0/", "/2.0/", 1)] = b
+		if strings.Contains(ad, "/1.0/") {
+			delete(d.dosyalar, ad)
+		}
+	}
+	if err := k.tamamla(); err != nil {
+		t.Fatal(err)
+	}
+	dogrula(t, k)
+	var s Durum
+	b, _ := os.ReadFile(k.yol(".kurulum.json"))
+	json.Unmarshal(b, &s)
+	if s.Kurulan != "2.0" || s.Istenen != "1.0" {
+		t.Fatalf("%+v", s)
+	}
+}
+
+func TestYeniYamaYenidenIndirmez(t *testing.T) {
+	d, k := kur(t)
+	if err := k.tamamla(); err != nil {
+		t.Fatal(err)
+	}
+	os.WriteFile(k.yol("config.json"), []byte("oyuncunun ayarı"), 0o644)
+	d.Close()
+	k.y.Kimlik = "y2"
+	if err := k.tamamla(); err != nil {
+		t.Fatal(err)
+	}
+	dogrula(t, k)
+	if b, _ := os.ReadFile(k.yol("config.json")); string(b) != "oyuncunun ayarı" {
+		t.Fatal("oyuncunun ayarı ezildi")
+	}
+}
+
+func TestDegisenOyunDosyasinaYamaUygulanmaz(t *testing.T) {
+	f := Fark{Orijinal: ozetle([]byte("a")), Sonuc: ozetle([]byte("b")), Adimlar: []Adim{{Ekle: "b"}}}
+	if _, err := f.uygula([]byte("başka")); err == nil {
+		t.Fatal("hata bekleniyordu")
+	}
+}
+
+func TestArsivDisariYazamaz(t *testing.T) {
+	_, k := kur(t)
+	os.MkdirAll(k.klasor, 0o755)
+	yol := filepath.Join(t.TempDir(), "kotu.zip")
+	os.WriteFile(yol, zipYap(t, map[string]string{"../disari.txt": "x"}), 0o644)
+	if err := k.cikar(yol, 0, 1); err == nil || varMi(filepath.Join(k.klasor, "..", "disari.txt")) {
+		t.Fatal("arşiv klasörün dışına yazdı")
+	}
+}
+
+// Yayındaki yama kendi içinde tutarlı mı
+func TestGomuluYama(t *testing.T) {
+	y, err := yamaOku()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range []string{"client-windows-amd64", "client-macos-arm64", "client-macos-amd64", "client-data"} {
+		if len(y.Ozetler[p]) != 64 {
+			t.Errorf("%s özeti yok", p)
+		}
+	}
+	for pack, farklar := range y.Dosyalar {
+		for ad, f := range farklar {
+			if f.Icerik != "" {
+				if _, err := f.uygula(nil); err != nil {
+					t.Errorf("%s/%s: %v", pack, ad, err)
+				}
+			}
+		}
+	}
+}
