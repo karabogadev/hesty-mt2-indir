@@ -37,7 +37,7 @@ func oyunKlasoru() (string, error) {
 	}
 	// Zip'in içinden çift tıklanınca Windows başlatıcıyı geçici klasöre açar
 	if gecici := strings.ToLower(filepath.Clean(os.TempDir())); strings.HasPrefix(strings.ToLower(yol), gecici+`\`) {
-		return "", errors.New("önce zip dosyasını bir klasöre çıkar, sonra Hesty MT2'yi oradan aç")
+		return "", errors.New("extract the zip file to a folder first, then open Hesty MT2 from there")
 	}
 	return filepath.Join(filepath.Dir(yol), "oyun"), nil
 }

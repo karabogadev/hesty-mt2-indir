@@ -53,7 +53,7 @@ func (e *ekran) hata(err error) {
 		e.dosyayaYaz("HATA|" + err.Error())
 		return
 	}
-	fmt.Printf("\n\n  Olmadı: %s\n  Yeniden açarsan kaldığı yerden devam eder.\n\n  Kapatmak için Enter'a bas.", err)
+	fmt.Printf("\n\n  Something went wrong: %s\n  Open the launcher again to continue where it stopped.\n\n  Press Enter to close.", err)
 	fmt.Scanln()
 }
 

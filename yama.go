@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"hash/crc32"
 	"io"
+	"os"
 	"time"
 )
 
@@ -32,7 +33,7 @@ func ozetle(b []byte) string {
 	return hex.EncodeToString(h[:])
 }
 
-var errFarkli = errors.New("oyunun yeni sürümü bu başlatıcıyla uyuşmuyor; siteden yeni başlatıcıyı indir")
+var errFarkli = errors.New("the game files do not match this launcher; download the new launcher from the site")
 
 func (f Fark) uygula(eski []byte) ([]byte, error) {
 	var yeni []byte
@@ -62,6 +63,15 @@ func (f Fark) uygula(eski []byte) ([]byte, error) {
 
 func (k *kurulum) yamala() error {
 	for pack, farklar := range k.y.Dosyalar {
+		// Önceki başlatıcının yamalamadığı pack henüz yerinde ve el değmemiş durumdadır
+		if !varMi(k.yol(orijinalKlasoru, pack)) {
+			if err := os.MkdirAll(k.yol(orijinalKlasoru), 0o755); err != nil {
+				return err
+			}
+			if err := os.Rename(k.yol("pack", pack), k.yol(orijinalKlasoru, pack)); err != nil {
+				return err
+			}
+		}
 		if err := packYamala(k.yol(orijinalKlasoru, pack), k.yol("pack", pack), farklar); err != nil {
 			return fmt.Errorf("%s: %w", pack, err)
 		}

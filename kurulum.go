@@ -2,17 +2,21 @@ package main
 
 import (
 	"archive/zip"
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 )
 
 // Yamanan pack dosyalarının el değmemiş hali burada durur; yeni yama hep bunların üstüne uygulanır.
 const orijinalKlasoru = ".orijinal"
+
+var turkceAyar = regexp.MustCompile(`("language"\s*:\s*)"tr"`)
 
 type kurulum struct {
 	e                       *ekran
@@ -26,7 +30,7 @@ func (k *kurulum) yol(parca ...string) string {
 
 func (k *kurulum) tamamla() error {
 	if err := os.MkdirAll(k.klasor, 0o755); err != nil {
-		return fmt.Errorf("oyun klasörü açılamadı: %w", err)
+		return fmt.Errorf("could not open the game folder: %w", err)
 	}
 	var d Durum
 	if b, err := os.ReadFile(k.yol(".kurulum.json")); err == nil {
@@ -43,7 +47,7 @@ func (k *kurulum) tamamla() error {
 		}
 		d.Istenen, d.Kurulan = gomulu.Surum, kurulan
 	}
-	k.e.yaz(99, "Hesty MT2 ayarları yapılıyor")
+	k.e.yaz(99, "Setting up Hesty MT2")
 	if err := k.yamala(); err != nil {
 		return err
 	}
@@ -58,7 +62,7 @@ func (k *kurulum) tamamla() error {
 func (k *kurulum) dosyalariKur() (string, error) {
 	const gereken = 2600 << 20 // zip ve açılmış hali bir süre yan yana durur
 	if bos, err := bosAlan(k.klasor); err == nil && bos < gereken {
-		return "", fmt.Errorf("diskte yer yok: 2,6 GB gerekiyor, %.1f GB boş", float64(bos)/(1<<30))
+		return "", fmt.Errorf("not enough disk space: 2.6 GB needed, %.1f GB free", float64(bos)/(1<<30))
 	}
 	paket, dosya, err := clientPaketi()
 	if err != nil {
@@ -76,8 +80,8 @@ func (k *kurulum) dosyalariKur() (string, error) {
 		paket, dosya, ad string
 		bas, son         int
 	}{
-		{paket, dosya, "Oyun programı", 0, 3},
-		{"client-data", "client-data.zip", "Oyun dosyaları", 3, 90},
+		{paket, dosya, "game program", 0, 3},
+		{"client-data", "client-data.zip", "game files", 3, 90},
 	}
 	for _, p := range parcalar {
 		hedef := filepath.Join(indirilen, surum+"-"+p.dosya)
@@ -101,10 +105,10 @@ func (k *kurulum) cikar(zipYolu string, bas, son int) error {
 	}
 	defer z.Close()
 	for i, f := range z.File {
-		k.e.yaz(bas+(son-bas)*i/len(z.File), "Dosyalar açılıyor")
+		k.e.yaz(bas+(son-bas)*i/len(z.File), "Unpacking files")
 		ad := filepath.FromSlash(f.Name)
 		if !filepath.IsLocal(ad) {
-			return fmt.Errorf("arşivde beklenmeyen dosya yolu: %q", f.Name)
+			return fmt.Errorf("unexpected file path in the archive: %q", f.Name)
 		}
 		if f.FileInfo().IsDir() {
 			continue
@@ -129,23 +133,30 @@ func (k *kurulum) cikar(zipYolu string, bas, son int) error {
 			_, err = io.Copy(w, r) // CRC tutmazsa hata verir
 			return err
 		}); err != nil {
-			return fmt.Errorf("%s açılamadı: %w", f.Name, err)
+			return fmt.Errorf("could not unpack %s: %w", f.Name, err)
 		}
 	}
 	return nil
 }
 
-// ilkAyar yalnızca ilk kurulumda Türkçe ve pencere modunu yazar.
+// ilkAyar ilk kurulumda dili ve pencere modunu yazar; server İngilizce olduğundan eski kurulumun Türkçe ayarını da çevirir.
 func (k *kurulum) ilkAyar() error {
 	if err := os.MkdirAll(k.yol("mark"), 0o755); err != nil {
 		return err
 	}
-	if varMi(k.yol("config.json")) {
-		return nil
+	if eski, err := os.ReadFile(k.yol("config.json")); err == nil {
+		yeni := turkceAyar.ReplaceAll(eski, []byte(`${1}"en"`))
+		if bytes.Equal(eski, yeni) {
+			return nil
+		}
+		return dosyaYaz(k.yol("config.json"), 0o644, func(w io.Writer) error {
+			_, err := w.Write(yeni)
+			return err
+		})
 	}
 	ayar := `{
   "display": {"mode": "windowed", "width": 1280, "height": 720},
-  "locale": {"language": "tr"}
+  "locale": {"language": "en"}
 }
 `
 	return os.WriteFile(k.yol("config.json"), []byte(ayar), 0o644)

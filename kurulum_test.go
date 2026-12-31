@@ -242,6 +242,44 @@ func TestYeniYamaYenidenIndirmez(t *testing.T) {
 	}
 }
 
+func TestYeniKurulumIngilizce(t *testing.T) {
+	_, k := kur(t)
+	if err := k.tamamla(); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(k.yol("config.json")); !strings.Contains(string(b), `"language": "en"`) {
+		t.Fatalf("dil en değil: %s", b)
+	}
+}
+
+// Önceki başlatıcıyla kurulan oyunda sonradan yamaya eklenen pack .orijinal klasöründe değildir
+func TestEskiKurulumaYeniPackYamasi(t *testing.T) {
+	d, k := kur(t)
+	farklar := k.y.Dosyalar
+	k.y.Dosyalar = map[string]map[string]Fark{}
+	if err := k.tamamla(); err != nil {
+		t.Fatal(err)
+	}
+	if varMi(k.yol(orijinalKlasoru, "root.zip")) {
+		t.Fatal("yamalanmayan pack .orijinal klasöründe")
+	}
+	os.WriteFile(k.yol("config.json"), []byte(`{"display": {"width": 1920}, "locale": {"language": "tr"}}`), 0o644)
+	d.Close()
+	k.y.Dosyalar, k.y.Kimlik = farklar, "y2"
+	if err := k.tamamla(); err != nil {
+		t.Fatal(err)
+	}
+	dogrula(t, k)
+	if b, _ := os.ReadFile(k.yol("config.json")); string(b) != `{"display": {"width": 1920}, "locale": {"language": "en"}}` {
+		t.Fatalf("ayar yanlış çevrildi: %s", b)
+	}
+	k.y.Kimlik = "y3"
+	if err := k.tamamla(); err != nil {
+		t.Fatal(err)
+	}
+	dogrula(t, k)
+}
+
 func TestDegisenOyunDosyasinaYamaUygulanmaz(t *testing.T) {
 	f := Fark{Orijinal: ozetle([]byte("a")), Sonuc: ozetle([]byte("b")), Adimlar: []Adim{{Ekle: "b"}}}
 	if _, err := f.uygula([]byte("başka")); err == nil {

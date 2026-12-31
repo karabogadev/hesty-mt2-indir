@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""client-yama/uygula.py çıktısından yama.json üretir. Orijinal oyun içeriği yama.json'a girmez.
+"""client-patch/apply.py çıktısından yama.json üretir. Orijinal oyun içeriği yama.json'a girmez.
 
 Kullanım: yama/hazirla.py CLIENT_YAMA_KLASORU ORIJINAL_PACK_KLASORU ADRES SURUM
-Örnek:    yama/hazirla.py ../metin2-oyun/client-yama ../metin2-oyun/yedek wss://mt2.karaboga.dev 2026.12.31-shadowtest.4
+Örnek:    yama/hazirla.py ../metin2-oyun/client-patch ../metin2-oyun/backup wss://mt2.karaboga.dev 2026.12.31-shadowtest.4
 """
 import base64, difflib, hashlib, json, os, re, subprocess, sys, tempfile, urllib.request, zipfile
 
@@ -14,7 +14,7 @@ PAKETLER = {
     "client-macos-amd64": "macos-amd64.zip",
     "client-data": "client-data.zip",
 }
-PACKLER = ("root.zip", "locale_tr.zip")
+PACKLER = ("root.zip", "locale_en.zip", "uiscript.zip")
 
 
 def ozet(veri):
@@ -51,7 +51,7 @@ def main():
     betik, orijinal, adres, surum = sys.argv[1:]
     dosyalar = {}
     with tempfile.TemporaryDirectory() as gecici:
-        subprocess.run([sys.executable, os.path.join(betik, "uygula.py"), orijinal, gecici, adres], check=True)
+        subprocess.run([sys.executable, os.path.join(betik, "apply.py"), orijinal, gecici, adres], check=True)
         for pack in PACKLER:
             farklar = {}
             with zipfile.ZipFile(os.path.join(orijinal, pack)) as e, zipfile.ZipFile(os.path.join(gecici, pack)) as y:

@@ -48,7 +48,7 @@ func clientPaketi() (paket, dosya string, err error) {
 	case "darwin/amd64":
 		return "client-macos-amd64", "macos-amd64.zip", nil
 	}
-	return "", "", errors.New("bu bilgisayar desteklenmiyor: " + runtime.GOOS + "/" + runtime.GOARCH)
+	return "", "", errors.New("this computer is not supported: " + runtime.GOOS + "/" + runtime.GOARCH)
 }
 
 func clientAdi() string {
@@ -59,11 +59,11 @@ func clientAdi() string {
 }
 
 func main() {
-	klasor := flag.String("klasor", "", "oyunun kurulacağı klasör (boşsa başlatıcının yanı)")
-	kaynak := flag.String("kaynak", "https://mt2.karaboga.dev", "oyun dosyalarının deposu")
-	sonYama := flag.String("yama", "https://github.com/karabogadev/hesty-mt2-indir/releases/latest/download/yama.json", "son sürümün yama dosyası")
-	durumDosyasi := flag.String("durum", "", "ilerlemenin yazılacağı dosya (Mac penceresi bunu okur)")
-	acma := flag.Bool("acma", false, "yalnızca kur, oyunu açma")
+	klasor := flag.String("klasor", "", "folder to install the game in (default: next to the launcher)")
+	kaynak := flag.String("kaynak", "https://mt2.karaboga.dev", "depot of the game files")
+	sonYama := flag.String("yama", "https://github.com/karabogadev/hesty-mt2-indir/releases/latest/download/yama.json", "patch file of the latest release")
+	durumDosyasi := flag.String("durum", "", "file to write the progress to (read by the Mac window)")
+	acma := flag.Bool("acma", false, "only install, do not start the game")
 	flag.Parse()
 
 	e := yeniEkran(*durumDosyasi)
@@ -78,7 +78,7 @@ func calis(e *ekran, klasor, kaynak, sonYama string, ac bool) error {
 	// Aynı anda iki başlatıcı aynı klasöre yazmasın
 	kilit, err := net.Listen("tcp", "127.0.0.1:47391")
 	if err != nil {
-		return errors.New("başlatıcı zaten açık")
+		return errors.New("the launcher is already open")
 	}
 	defer kilit.Close()
 
@@ -89,7 +89,7 @@ func calis(e *ekran, klasor, kaynak, sonYama string, ac bool) error {
 	}
 	y, err := yamaOku(gomuluYama)
 	if err != nil {
-		return fmt.Errorf("başlatıcı bozuk, yeniden indir: %w", err)
+		return fmt.Errorf("the launcher is damaged, download it again: %w", err)
 	}
 	k := &kurulum{e: e, y: y, kaynak: kaynak, sonYama: sonYama, klasor: klasor}
 	if err := k.tamamla(); err != nil {
@@ -98,7 +98,7 @@ func calis(e *ekran, klasor, kaynak, sonYama string, ac bool) error {
 	if !ac {
 		return nil
 	}
-	e.yaz(100, "Oyun açılıyor")
+	e.yaz(100, "Starting the game")
 	return oyunuAc(klasor)
 }
 
@@ -113,7 +113,7 @@ func oyunuAc(klasor string) error {
 	c.Stdout, c.Stderr = kayit, kayit
 	ayir(c)
 	if err := c.Start(); err != nil {
-		return fmt.Errorf("oyun açılamadı: %w", err)
+		return fmt.Errorf("the game could not be started: %w", err)
 	}
 	return c.Process.Release()
 }

@@ -6,7 +6,7 @@ on run
 	activate
 	set progress total steps to 100
 	set progress completed steps to 0
-	set progress description to "Hesty MT2 hazırlanıyor"
+	set progress description to "Preparing Hesty MT2"
 	set progress additional description to ""
 	try
 		repeat
@@ -27,14 +27,14 @@ on run
 				set satir to do shell script "cat " & quoted form of durum
 				if satir starts with "TAMAM|" then exit repeat
 				if satir starts with "HATA|" then error (text 6 thru -1 of satir) number 9001
-				error "Başlatıcı beklenmedik biçimde kapandı." number 9001
+				error "The launcher closed unexpectedly." number 9001
 			end if
 		end repeat
 	on error metin number no
 		do shell script "kill " & surec & " 2>/dev/null; rm -f " & quoted form of durum & "; true"
 		if no is not -128 then
 			activate
-			display alert "Oyun açılamadı" message metin & return & return & "Yeniden açarsan kaldığı yerden devam eder." as critical
+			display alert "The game could not be started" message metin & return & return & "Open the launcher again to continue where it stopped." as critical
 		end if
 		return
 	end try

@@ -12,12 +12,12 @@ import (
 	"time"
 )
 
-var errYok = errors.New("dosya depoda yok")
+var errYok = errors.New("the file is not in the depot")
 
 // surumSec, istenen sürüm depodan kaldırıldıysa yamayı son GitHub sürümündekiyle değiştirir; depo eski
 // sürümleri kısa sürede siliyor. İndirilenin özeti hep yamadan gelir, depodaki özet dosyasına güvenilmez.
 func (k *kurulum) surumSec(paket, dosya string) error {
-	k.e.yaz(0, "Oyun deposuna bağlanılıyor")
+	k.e.yaz(0, "Connecting to the game depot")
 	if tamam, err := k.surumDepoda(paket, dosya); tamam || err != nil {
 		return err
 	}
@@ -29,14 +29,14 @@ func (k *kurulum) surumSec(paket, dosya string) error {
 			}
 		}
 	}
-	return errors.New("oyunun bu sürümü depodan kaldırılmış; yeni başlatıcı sürümü çıkınca yeniden dene")
+	return errors.New("this game version was removed from the depot; try again when a new launcher is out")
 }
 
 func (k *kurulum) surumDepoda(paket, dosya string) (bool, error) {
 	for _, p := range [][2]string{{paket, dosya}, {"client-data", "client-data.zip"}} {
 		tamam, err := depodaVar(k.kaynak + "/api/packages/metin2/generic/" + p[0] + "/" + k.y.Surum + "/" + p[1])
 		if err != nil {
-			return false, fmt.Errorf("oyun deposuna ulaşılamadı, internetini kontrol et (%w)", err)
+			return false, fmt.Errorf("could not reach the game depot, check your internet connection (%w)", err)
 		}
 		if !tamam {
 			return false, nil
@@ -77,14 +77,14 @@ func kucukIndir(adres string) ([]byte, error) {
 // indir kopan bağlantıda kaldığı yerden sürer ve sonunda sha256'yı doğrular.
 func (k *kurulum) indir(adres, hedef, ozet, ad string, bas, son int) error {
 	if ozet == "" {
-		return errors.New("başlatıcıda bu paketin özeti yok")
+		return errors.New("the launcher has no checksum for this package")
 	}
 	bozuk := false
 	for deneme := 0; ; {
 		once := boyut(hedef)
 		err := k.parcaIndir(adres, hedef, ad, bas, son)
 		if err == nil {
-			k.e.yaz(son, ad+" doğrulanıyor")
+			k.e.yaz(son, "Checking the "+ad)
 			bulunan, err := dosyaOzeti(hedef)
 			if err != nil {
 				return err
@@ -94,21 +94,21 @@ func (k *kurulum) indir(adres, hedef, ozet, ad string, bas, son int) error {
 			}
 			os.Remove(hedef)
 			if bozuk {
-				return errors.New(ad + " iki kez bozuk indi")
+				return errors.New("the " + ad + " arrived damaged twice")
 			}
 			bozuk = true
 			continue
 		}
 		if errors.Is(err, errYok) {
-			return fmt.Errorf("%s: %w", ad, err)
+			return fmt.Errorf("the %s: %w", ad, err)
 		}
 		if boyut(hedef) > once {
 			deneme = 0
 		}
 		if deneme++; deneme >= 6 {
-			return fmt.Errorf("%s indirilemedi: %w", ad, err)
+			return fmt.Errorf("could not download the %s: %w", ad, err)
 		}
-		k.e.yaz(bas, fmt.Sprintf("Bağlantı koptu, yeniden deneniyor (%d)", deneme))
+		k.e.yaz(bas, fmt.Sprintf("Connection lost, trying again (%d)", deneme))
 		time.Sleep(time.Duration(deneme) * 2 * time.Second)
 	}
 }
@@ -168,7 +168,7 @@ func (k *kurulum) parcaIndir(adres, hedef, ad string, bas, son int) error {
 			alinan += int64(n)
 			if r.ContentLength > 0 {
 				k.e.yaz(bas+int(int64(son-bas)*alinan/toplam),
-					fmt.Sprintf("%s indiriliyor: %d / %d MB", ad, alinan>>20, toplam>>20))
+					fmt.Sprintf("Downloading the %s: %d / %d MB", ad, alinan>>20, toplam>>20))
 			}
 		}
 		if okuma == io.EOF {
