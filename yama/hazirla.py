@@ -7,7 +7,7 @@ Kullanım: yama/hazirla.py CLIENT_YAMA_KLASORU ORIJINAL_PACK_KLASORU ADRES SURUM
 import base64, difflib, hashlib, json, os, re, subprocess, sys, tempfile, urllib.request, zipfile
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
-KOK = "https://git.old-metin2.com/api/packages/metin2/generic"
+KOK = os.environ.get("METIN2_DEPO", "https://mt2.karaboga.dev/api/packages/metin2/generic").rstrip("/")
 PAKETLER = {
     "client-windows-amd64": "windows-amd64.zip",
     "client-macos-arm64": "macos-arm64.zip",

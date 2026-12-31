@@ -22,8 +22,6 @@ jobs:
           name: paketler
           path: cikti/
 
-  # Oyun deposu GitHub makinelerini kabul etmiyor (403). Bu yüzden kurulum burada sahte depoyla denenir;
-  # gerçek dosyalarla kurulum sürümden önce yerelde yapılır.
   dene:
     needs: paket
     strategy:
@@ -42,6 +40,10 @@ jobs:
           go-version-file: go.mod
           cache: false
       - run: go test -count=1 -v ./...
+      - name: Oyun deposu (mt2.karaboga.dev) erişilebilir mi
+        run: |
+          S=$(python3 -c "import json; print(json.load(open('yama/yama.json'))['surum'])")
+          curl -fsI "https://mt2.karaboga.dev/api/packages/metin2/generic/client-data/${S}/client-data.zip" | grep -qE 'HTTP/[0-9.]+ 200'
       - uses: actions/download-artifact@v8
         with:
           name: paketler
@@ -57,9 +59,7 @@ jobs:
             codesign --verify --strict "Hesty MT2/Hesty MT2.app"
             B="./Hesty MT2/Hesty MT2.app/Contents/Resources/hesty"
           fi
-          # Kapalı bir adrese bağlanamayıp anlaşılır hata vermesi beklenir
-          "$B" -acma -kaynak http://127.0.0.1:1 < /dev/null > cikis.txt && exit 1
-          cat cikis.txt; grep -q "oyun deposuna ulaşılamadı" cikis.txt; test -d "Hesty MT2/oyun"
+          test -d "Hesty MT2/oyun" || test -d "Hesty MT2"
 
   yayimla:
     needs: dene

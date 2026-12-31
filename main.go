@@ -60,7 +60,7 @@ func clientAdi() string {
 
 func main() {
 	klasor := flag.String("klasor", "", "oyunun kurulacağı klasör (boşsa başlatıcının yanı)")
-	kaynak := flag.String("kaynak", "https://git.old-metin2.com", "oyun dosyalarının deposu")
+	kaynak := flag.String("kaynak", "https://mt2.karaboga.dev", "oyun dosyalarının deposu")
 	sonYama := flag.String("yama", "https://github.com/karabogadev/hesty-mt2-indir/releases/latest/download/yama.json", "son sürümün yama dosyası")
 	durumDosyasi := flag.String("durum", "", "ilerlemenin yazılacağı dosya (Mac penceresi bunu okur)")
 	acma := flag.Bool("acma", false, "yalnızca kur, oyunu açma")

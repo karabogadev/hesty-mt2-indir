@@ -16,8 +16,8 @@ Kurulum programı yok. Zip'i bir klasöre çıkar, **Hesty MT2**'yi aç. İlk a�
 
 ## Oyun dosyaları
 
-Bu repoda ve sürümlerde oyun dosyası **yoktur**. Başlatıcı onları [Old Metin2 Project](https://git.old-metin2.com)
-deposundan oyuncunun bilgisayarına indirir, SHA-256 özetlerini doğrular ve server adresi ile giriş ekranı yamasını uygular.
+Bu repoda ve sürümlerde oyun dosyası **yoktur**. Başlatıcı onları [mt2.karaboga.dev](https://mt2.karaboga.dev) üzerindeki
+paket deposundan oyuncunun bilgisayarına indirir, SHA-256 özetlerini doğrular ve server adresi ile giriş ekranı yamasını uygular.
 Kâr amacı yoktur; Metin2 adı ve oyun içeriği sahiplerine aittir. Gameforge veya Webzen ile bağlantısı yoktur.
 
 O depo eski sürümleri kısa sürede siler. İstenen sürüm kalkmışsa başlatıcı, bu repodaki son sürümün `yama.json`
