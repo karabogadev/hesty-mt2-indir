@@ -56,7 +56,7 @@ func kur(t *testing.T) (*depo, *kurulum) {
 		"BGM/a.mp3":     "muzik", "mouse.cfg": "0 0",
 	})
 	d := &depo{dosyalar: map[string][]byte{
-		paket + "/1.0/" + dosya:           zipYap(t, map[string]string{clientAdi(): "program"}),
+		paket + "/1.0/" + dosya:           zipYap(t, map[string]string{paketAdi(): "program"}),
 		"client-data/1.0/client-data.zip": veri,
 	}}
 	d.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -127,6 +127,9 @@ func dogrula(t *testing.T, k *kurulum) {
 		if !varMi(k.yol(ad)) {
 			t.Fatalf("%s yok", ad)
 		}
+	}
+	if varMi(k.yol(paketAdi())) {
+		t.Fatal("oyun programı eski adıyla duruyor")
 	}
 	if varMi(k.yol(".indirilen")) {
 		t.Fatal("indirilen arşivler silinmemiş")
@@ -264,6 +267,7 @@ func TestEskiKurulumaYeniPackYamasi(t *testing.T) {
 		t.Fatal("yamalanmayan pack .orijinal klasöründe")
 	}
 	os.WriteFile(k.yol("config.json"), []byte(`{"display": {"width": 1920}, "locale": {"language": "tr"}}`), 0o644)
+	os.Rename(k.yol(clientAdi()), k.yol(paketAdi()))
 	d.Close()
 	k.y.Dosyalar, k.y.Kimlik = farklar, "y2"
 	if err := k.tamamla(); err != nil {

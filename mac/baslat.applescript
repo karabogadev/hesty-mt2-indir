@@ -1,4 +1,7 @@
 -- Hesty MT2 Mac penceresi: asıl işi yapan programı çalıştırır, ilerlemesini gösterir.
+use framework "AppKit"
+use scripting additions
+
 on run
 	set cekirdek to quoted form of (POSIX path of (path to me) & "Contents/Resources/hesty")
 	set durum to do shell script "mktemp -t hesty"
@@ -39,4 +42,6 @@ on run
 		return
 	end try
 	do shell script "rm -f " & quoted form of durum
+	-- macOS, açtığı oyun yaşadıkça kapanan başlatıcıyı da Dock'ta tutar; önce Dock'tan çekil
+	current application's NSApplication's sharedApplication()'s setActivationPolicy:(current application's NSApplicationActivationPolicyAccessory)
 end run

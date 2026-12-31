@@ -51,12 +51,18 @@ func clientPaketi() (paket, dosya string, err error) {
 	return "", "", errors.New("this computer is not supported: " + runtime.GOOS + "/" + runtime.GOARCH)
 }
 
-func clientAdi() string {
+func programAdi(ad string) string {
 	if runtime.GOOS == "windows" {
-		return "metin2client.exe"
+		return ad + ".exe"
 	}
-	return "metin2client"
+	return ad
 }
+
+// clientAdi oyun programının kurulu adıdır; Mac, Dock'ta dosyanın adını gösterir.
+func clientAdi() string { return programAdi("Hesty MT2") }
+
+// paketAdi oyun programının depodaki paketteki ve önceki başlatıcıların kurulumundaki adıdır.
+func paketAdi() string { return programAdi("metin2client") }
 
 func main() {
 	klasor := flag.String("klasor", "", "folder to install the game in (default: next to the launcher)")

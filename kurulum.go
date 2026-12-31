@@ -36,6 +36,9 @@ func (k *kurulum) tamamla() error {
 	if b, err := os.ReadFile(k.yol(".kurulum.json")); err == nil {
 		json.Unmarshal(b, &d)
 	}
+	if err := k.adlandir(); err != nil {
+		return err
+	}
 	gomulu := k.y // indirirken yerine GitHub'daki daha yeni yama geçebilir
 	if d.Istenen == gomulu.Surum && d.Yama == gomulu.Kimlik && varMi(k.yol(clientAdi())) {
 		return nil
@@ -43,6 +46,9 @@ func (k *kurulum) tamamla() error {
 	if d.Istenen != gomulu.Surum || !varMi(k.yol(clientAdi())) {
 		kurulan, err := k.dosyalariKur()
 		if err != nil {
+			return err
+		}
+		if err := k.adlandir(); err != nil {
 			return err
 		}
 		d.Istenen, d.Kurulan = gomulu.Surum, kurulan
@@ -57,6 +63,13 @@ func (k *kurulum) tamamla() error {
 	d.Yama = gomulu.Kimlik
 	b, _ := json.Marshal(d)
 	return os.WriteFile(k.yol(".kurulum.json"), b, 0o644)
+}
+
+func (k *kurulum) adlandir() error {
+	if !varMi(k.yol(paketAdi())) {
+		return nil
+	}
+	return os.Rename(k.yol(paketAdi()), k.yol(clientAdi()))
 }
 
 func (k *kurulum) dosyalariKur() (string, error) {
