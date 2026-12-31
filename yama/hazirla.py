@@ -14,7 +14,6 @@ PAKETLER = {
     "client-macos-amd64": "macos-amd64.zip",
     "client-data": "client-data.zip",
 }
-PACKLER = ("root.zip", "locale_en.zip", "uiscript.zip")
 
 
 def ozet(veri):
@@ -52,7 +51,7 @@ def main():
     dosyalar = {}
     with tempfile.TemporaryDirectory() as gecici:
         subprocess.run([sys.executable, os.path.join(betik, "apply.py"), orijinal, gecici, adres], check=True)
-        for pack in PACKLER:
+        for pack in sorted(os.listdir(gecici)):
             farklar = {}
             with zipfile.ZipFile(os.path.join(orijinal, pack)) as e, zipfile.ZipFile(os.path.join(gecici, pack)) as y:
                 eskiler = set(e.namelist())

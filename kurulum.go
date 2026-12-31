@@ -2,21 +2,17 @@ package main
 
 import (
 	"archive/zip"
-	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 )
 
 // Yamanan pack dosyalarının el değmemiş hali burada durur; yeni yama hep bunların üstüne uygulanır.
 const orijinalKlasoru = ".orijinal"
-
-var turkceAyar = regexp.MustCompile(`("language"\s*:\s*)"tr"`)
 
 type kurulum struct {
 	e                       *ekran
@@ -152,20 +148,13 @@ func (k *kurulum) cikar(zipYolu string, bas, son int) error {
 	return nil
 }
 
-// ilkAyar ilk kurulumda dili ve pencere modunu yazar; server İngilizce olduğundan eski kurulumun Türkçe ayarını da çevirir.
+// ilkAyar ilk kurulumda dili ve pencere modunu yazar; sonra dili oyuncu giriş ekranında seçer.
 func (k *kurulum) ilkAyar() error {
 	if err := os.MkdirAll(k.yol("mark"), 0o755); err != nil {
 		return err
 	}
-	if eski, err := os.ReadFile(k.yol("config.json")); err == nil {
-		yeni := turkceAyar.ReplaceAll(eski, []byte(`${1}"en"`))
-		if bytes.Equal(eski, yeni) {
-			return nil
-		}
-		return dosyaYaz(k.yol("config.json"), 0o644, func(w io.Writer) error {
-			_, err := w.Write(yeni)
-			return err
-		})
+	if varMi(k.yol("config.json")) {
+		return nil
 	}
 	ayar := `{
   "display": {"mode": "windowed", "width": 1280, "height": 720},

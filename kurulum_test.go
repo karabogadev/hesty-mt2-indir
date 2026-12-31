@@ -274,8 +274,8 @@ func TestEskiKurulumaYeniPackYamasi(t *testing.T) {
 		t.Fatal(err)
 	}
 	dogrula(t, k)
-	if b, _ := os.ReadFile(k.yol("config.json")); string(b) != `{"display": {"width": 1920}, "locale": {"language": "en"}}` {
-		t.Fatalf("ayar yanlış çevrildi: %s", b)
+	if b, _ := os.ReadFile(k.yol("config.json")); string(b) != `{"display": {"width": 1920}, "locale": {"language": "tr"}}` {
+		t.Fatalf("oyuncunun seçtiği dil değişti: %s", b)
 	}
 	k.y.Kimlik = "y3"
 	if err := k.tamamla(); err != nil {
