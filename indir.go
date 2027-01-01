@@ -14,6 +14,8 @@ import (
 
 var errYok = errors.New("the file is not in the depot")
 
+const supheliSon = 64 << 10
+
 // surumSec, istenen sürüm depodan kaldırıldıysa yamayı son GitHub sürümündekiyle değiştirir; depo eski
 // sürümleri kısa sürede siliyor. İndirilenin özeti hep yamadan gelir, depodaki özet dosyasına güvenilmez.
 func (k *kurulum) surumSec(paket, dosya string) error {
@@ -101,6 +103,10 @@ func (k *kurulum) indir(adres, hedef, ozet, ad string, bas, son int) error {
 		}
 		if errors.Is(err, errYok) {
 			return fmt.Errorf("the %s: %w", ad, err)
+		}
+		// Yarıda kesilen cevabın sonu dosyadan olmayabilir: sunucu araya kendi hata sayfasını yazmış olabilir
+		if b := boyut(hedef); b > once {
+			os.Truncate(hedef, max(once, b-supheliSon))
 		}
 		if boyut(hedef) > once {
 			deneme = 0

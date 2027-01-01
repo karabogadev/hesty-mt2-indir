@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"math/rand/v2"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -34,9 +35,10 @@ func zipYap(t *testing.T, dosyalar map[string]string) []byte {
 type depo struct {
 	*httptest.Server
 	dosyalar map[string][]byte // paket/sürüm/dosya
-	kes      atomic.Int32      // bu kadar istekte bağlantıyı ortada kes
+	kes      atomic.Int32      // bu kadar istekte bağlantıyı ortada, bir hata sayfasıyla kes
 	boz      atomic.Int32      // bu kadar istekte içeriği boz
 	aralik   atomic.Int32      // Range ile gelen istek sayısı
+	bastan   atomic.Int32      // dosyayı baştan isteyen istek sayısı
 	yeniYama *Yama             // GitHub'daki son sürüm
 }
 
@@ -50,9 +52,11 @@ func kur(t *testing.T) (*depo, *kurulum) {
 	}
 	eski := "bir\niki\nuc\n"
 	yeni := "bir\nHESTY\nuc\n"
+	sikismaz := make([]byte, 600<<10)
+	rand.NewChaCha8([32]byte{}).Read(sikismaz)
 	veri := zipYap(t, map[string]string{
 		"pack/root.zip": string(zipYap(t, map[string]string{"serverinfo.py": eski, "diger.py": "aynen kalsin"})),
-		"pack/pc.zip":   strings.Repeat("oyun verisi ", 200000),
+		"pack/pc.zip":   string(sikismaz),
 		"BGM/a.mp3":     "muzik", "mouse.cfg": "0 0",
 	})
 	d := &depo{dosyalar: map[string][]byte{
@@ -76,6 +80,8 @@ func kur(t *testing.T) (*depo, *kurulum) {
 		}
 		if r.Header.Get("Range") != "" {
 			d.aralik.Add(1)
+		} else if r.Method == http.MethodGet {
+			d.bastan.Add(1)
 		}
 		if r.Method == http.MethodGet && len(b) > 1000 && d.boz.Add(-1) >= 0 {
 			b = append([]byte("bozuk"), b[5:]...)
@@ -83,6 +89,7 @@ func kur(t *testing.T) (*depo, *kurulum) {
 		if r.Method == http.MethodGet && len(b) > 1000 && d.kes.Add(-1) >= 0 {
 			w.Header().Set("Content-Length", fmt.Sprint(len(b)))
 			w.Write(b[:len(b)/2])
+			w.Write([]byte("<title>Server Error</title>"))
 			w.(http.Flusher).Flush()
 			panic(http.ErrAbortHandler)
 		}
@@ -155,8 +162,8 @@ func TestKopanBaglantiKaldigiYerdenSurer(t *testing.T) {
 		t.Fatal(err)
 	}
 	dogrula(t, k)
-	if d.aralik.Load() == 0 {
-		t.Fatal("baştan indirdi")
+	if d.aralik.Load() != 1 || d.bastan.Load() != 2 {
+		t.Fatalf("baştan indirdi: %d kez baştan, %d kez kaldığı yerden", d.bastan.Load(), d.aralik.Load())
 	}
 }
 
