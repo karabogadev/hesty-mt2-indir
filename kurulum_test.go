@@ -322,3 +322,25 @@ func TestGomuluYama(t *testing.T) {
 		}
 	}
 }
+
+// Windows programında _ctypes yok: dosya başında yüklenirse oyun hiç açılmaz
+func TestWindowsCtypesYuklemez(t *testing.T) {
+	y, err := yamaOku(gomuluYama)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for ad, f := range y.Dosyalar["root.zip"] {
+		if !strings.HasSuffix(ad, ".py") {
+			continue
+		}
+		metin := string(f.Icerik)
+		for _, a := range f.Adimlar {
+			metin += "\n" + a.Ekle
+		}
+		for _, satir := range strings.Split(metin, "\n") {
+			if strings.HasPrefix(satir, "import ctypes") || strings.HasPrefix(satir, "from ctypes") {
+				t.Errorf("%s: %q", ad, satir)
+			}
+		}
+	}
+}
