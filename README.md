@@ -13,6 +13,8 @@ There is no installer. Extract the zip into a folder and open **Hesty MT2**. The
 - If **Windows** says it protected your PC: More info, Run anyway.
 - If **Mac** does not open it: System Settings, Privacy & Security, Open Anyway. When macOS opens the app read-only from the
   downloads folder, the game is installed in the `Hesty MT2` folder in your home folder and opens from there afterwards.
+- On a display with 100 Hz or more the game runs at **120 FPS**, otherwise at 60. 120 FPS needs about twice the processor time and more
+  battery. To get 60 again, set the display to 60 Hz in the system settings and open the launcher again.
 
 ## Game files
 
@@ -30,6 +32,12 @@ that was not installed by the launcher:
 go run . -paketler -klasor ../metin2-oyun/client
 ```
 
+The frame rate is written inside the game program and has no setting. `kare.go` holds the bytes that turn 60 FPS into 120 for the three
+builds of the game; the speed of the game stays the same. At every start the launcher picks the rate that fits the display (`-fps 60` or
+`-fps 120` decides it by hand, also together with `-paketler`). A program whose bytes do not match is left alone and runs at 60 FPS, so
+look for the places again when the client version changes: the wait of 16.5 ms in the main loop, and every copy of the game clock step
+`16 + (counter & 1)`. On Mac the launcher also renews the page sums in the signature, because Apple processors refuse the program otherwise.
+
 On Windows the launcher also asks for the faster graphics chip on laptops with two of them, unless the player already chose one in the
 Windows graphics settings.
 
@@ -43,7 +51,8 @@ sum is published here. In that case publish a new release as shown below; old la
 # 1. Build the patch again (client-patch is in the hesty-mt2 repo; the last value is the Old Metin2 client version)
 yama/hazirla.py ../metin2-oyun/client-patch ../metin2-oyun/backup wss://mt2.karaboga.dev 2026.12.31-shadowtest.4
 # 2. Try it with the real files: ./paketle.sh 1.1.0, then open the package in cikti/
-# 3. Push the tag; GitHub builds the packages, tries them on Windows and Mac, then publishes them
+# 3. Push main and try the game itself on a real Windows: gh workflow run surum.yml, then look at ekran.png in the result
+# 4. Push the tag; GitHub builds the packages, tries them on Windows and Mac, starts the game on Windows, then publishes them
 git commit -am "New client version" && git tag v1.1.0 && git push origin main v1.1.0
 ```
 

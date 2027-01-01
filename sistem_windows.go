@@ -50,3 +50,19 @@ func oyunKlasoru() (string, error) {
 	}
 	return filepath.Join(filepath.Dir(yol), "oyun"), nil
 }
+
+// ekranHizi ana ekranın saniyedeki yenileme sayısıdır; okunamazsa 0.
+func ekranHizi() int {
+	const (
+		suankiAyar = 0xFFFFFFFF // ENUM_CURRENT_SETTINGS
+		boyut      = 220        // sizeof(DEVMODEW)
+	)
+	var ayar [boyut]byte
+	*(*uint16)(unsafe.Pointer(&ayar[68])) = boyut // dmSize
+	r, _, _ := syscall.NewLazyDLL("user32.dll").NewProc("EnumDisplaySettingsW").
+		Call(0, suankiAyar, uintptr(unsafe.Pointer(&ayar)))
+	if r == 0 {
+		return 0
+	}
+	return int(*(*uint32)(unsafe.Pointer(&ayar[184]))) // dmDisplayFrequency
+}

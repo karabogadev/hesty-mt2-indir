@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 )
@@ -13,6 +14,14 @@ import (
 func ayir(c *exec.Cmd) { c.SysProcAttr = &syscall.SysProcAttr{Setsid: true} }
 
 func hizliEkranKarti(string) {}
+
+// ekranHizi en hızlı ekranın saniyedeki yenileme sayısıdır; okunamazsa 0.
+func ekranHizi() int {
+	b, _ := exec.Command("/usr/bin/osascript", "-l", "JavaScript", "-e",
+		`ObjC.import("AppKit"); Math.max(...$.NSScreen.screens.js.map(e => e.maximumFramesPerSecond))`).Output()
+	hiz, _ := strconv.Atoi(strings.TrimSpace(string(b)))
+	return hiz
+}
 
 func bosAlan(klasor string) (uint64, error) {
 	var s syscall.Statfs_t

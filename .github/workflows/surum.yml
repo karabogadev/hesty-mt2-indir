@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+  workflow_dispatch: # oyunu sürüm çıkarmadan gerçek Windows'ta dener
 permissions:
   contents: read
 
@@ -61,8 +62,59 @@ jobs:
           fi
           test -d "Hesty MT2/oyun" || test -d "Hesty MT2"
 
+  # Oyunun kendisi gerçek Windows'ta açılmazsa sürüm çıkmaz. 1,1 GB indirir, bu yüzden her itmede çalışmaz.
+  oyun:
+    needs: paket
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: paketler
+          path: paketler
+      - name: Başlatıcı oyunu kurup açıyor mu
+        shell: pwsh
+        run: |
+          $klasor = New-Item -ItemType Directory deneme
+          Expand-Archive paketler/Hesty-MT2-Windows.zip $klasor
+          $oyun = Join-Path $klasor 'Hesty MT2\oyun'
+          New-Item bos.txt | Out-Null
+          # -Wait, başlatıcının açtığı oyunu da beklerdi
+          $baslatici = Start-Process -PassThru (Join-Path $klasor 'Hesty MT2\Hesty MT2.exe') -ArgumentList '-fps', '120' `
+            -RedirectStandardInput bos.txt -RedirectStandardOutput deneme/baslatici.txt
+          $baslatici.Handle | Out-Null
+          $baslatici.WaitForExit()
+          Get-Content deneme/baslatici.txt -Tail 3
+          if ($baslatici.ExitCode) { throw 'Başlatıcı oyunu kuramadı' }
+          function Surec { Get-Process | Where-Object { $_.Path -eq (Join-Path $oyun 'Hesty MT2.exe') } }
+          $pencere = $false
+          foreach ($i in 1..60) {
+            Start-Sleep 1
+            if ([long](Surec).MainWindowHandle -gt 0) { $pencere = $true; break }
+          }
+          Start-Sleep 20
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $alan = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $resim = New-Object System.Drawing.Bitmap $alan.Width, $alan.Height
+          [System.Drawing.Graphics]::FromImage($resim).CopyFromScreen(0, 0, 0, 0, $resim.Size)
+          $resim.Save((Join-Path $oyun 'ekran.png'))
+          Get-Content (Join-Path $oyun 'log.txt') | Select-String -NotMatch 'Skipping' | Select-Object -Last 40
+          if (-not $pencere) { throw 'Oyunun penceresi açılmadı' }
+          if (-not (Surec)) { throw 'Oyun açıldıktan sonra kapandı' }
+          Surec | Stop-Process
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows-denemesi
+          path: |
+            deneme/baslatici.txt
+            deneme/Hesty MT2/oyun/*.txt
+            deneme/Hesty MT2/oyun/*.log
+            deneme/Hesty MT2/oyun/ekran.png
+
   yayimla:
-    needs: dene
+    needs: [dene, oyun]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:

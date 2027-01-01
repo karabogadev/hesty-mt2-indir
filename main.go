@@ -71,26 +71,28 @@ func main() {
 	sonYama := flag.String("yama", "https://github.com/karabogadev/hesty-mt2-indir/releases/latest/download/yama.json", "patch file of the latest release")
 	durumDosyasi := flag.String("durum", "", "file to write the progress to (read by the Mac window)")
 	acma := flag.Bool("acma", false, "only install, do not start the game")
-	yalnizPaketler := flag.Bool("paketler", false, "only prepare the pack files of the game in -klasor")
+	yalnizPaketler := flag.Bool("paketler", false, "only prepare the pack files and the frame rate of the game in -klasor")
+	fps := flag.Int("fps", 0, "60 or 120 frames per second (default: what the display can show)")
 	flag.Parse()
 
 	e := yeniEkran(*durumDosyasi)
 	if *yalnizPaketler {
-		if err := (&kurulum{e: e, klasor: *klasor}).hizlandir(); err != nil {
+		k := &kurulum{e: e, klasor: *klasor}
+		if err := errors.Join(k.hizlandir(), k.kareAyarla(*fps)); err != nil {
 			e.hata(err)
 			os.Exit(1)
 		}
 		e.bitti()
 		return
 	}
-	if err := calis(e, *klasor, strings.TrimRight(*kaynak, "/"), *sonYama, !*acma); err != nil {
+	if err := calis(e, *klasor, strings.TrimRight(*kaynak, "/"), *sonYama, *fps, !*acma); err != nil {
 		e.hata(err)
 		os.Exit(1)
 	}
 	e.bitti()
 }
 
-func calis(e *ekran, klasor, kaynak, sonYama string, ac bool) error {
+func calis(e *ekran, klasor, kaynak, sonYama string, fps int, ac bool) error {
 	// Aynı anda iki başlatıcı aynı klasöre yazmasın
 	kilit, err := net.Listen("tcp", "127.0.0.1:47391")
 	if err != nil {
@@ -111,6 +113,7 @@ func calis(e *ekran, klasor, kaynak, sonYama string, ac bool) error {
 	if err := k.tamamla(); err != nil {
 		return err
 	}
+	k.kareAyarla(fps) // olmazsa oyun 60 kareyle açılır
 	if !ac {
 		return nil
 	}

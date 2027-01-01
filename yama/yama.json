@@ -1,6 +1,6 @@
 {
  "surum": "2026.12.31-shadowtest.4",
- "kimlik": "9fb8e84def126770",
+ "kimlik": "34abfcf9ff443c04",
  "dosyalar": {
   "locale_cz.zip": {
    "locale/cz/item_names.txt": {
@@ -2420,7 +2420,7 @@
   "root.zip": {
    "game.py": {
     "orijinal": "86b4bb9cbf332a422aa41c3c226a8d93a909493bbb6e6403de6462aa63f5b906",
-    "sonuc": "65009321a279298a517fb553ac5d22fe1fb6e6a0be3d2c031b3b521fc92957cc",
+    "sonuc": "5b6ec36c1f82493c28fc3df473533bd163d9d0a338f601ba339f48b666885ef2",
     "adimlar": [
      {
       "kopya": [
@@ -2429,12 +2429,30 @@
       ]
      },
      {
-      "ekle": "import hestylanguage\n"
+      "ekle": "import hestylanguage\nimport hestyshadow\n"
      },
      {
       "kopya": [
        795,
-       57526
+       2574
+      ]
+     },
+     {
+      "ekle": "\t\tself.shadowSwitch = hestyshadow.ShadowSwitch()\n"
+     },
+     {
+      "kopya": [
+       3369,
+       42533
+      ]
+     },
+     {
+      "ekle": "\t\tself.shadowSwitch.Update()\n"
+     },
+     {
+      "kopya": [
+       45902,
+       12419
       ]
      },
      {
@@ -2496,14 +2514,119 @@
      }
     ]
    },
-   "introloading.py": {
-    "orijinal": "ba542c14d14381d5bf828223b86dc04bd90bf8c337bc98ab0298f03f38def728",
-    "sonuc": "c27f917f73047ea87316788fee875828fdd53823e20413e638cd8c1e6cbdd065",
+   "introcreate.py": {
+    "orijinal": "3ce6945e6afd8b5a9c251a1abe8226f68f43642783fbd3859ed19fb79bb58b70",
+    "sonuc": "163e32093d4822f268ac94a24a89e7d53f0652684b7fcd5b08bf20bdb32a874d",
     "adimlar": [
      {
       "kopya": [
        0,
-       1911
+       33
+      ]
+     },
+     {
+      "ekle": "import hestyclock\n"
+     },
+     {
+      "kopya": [
+       33,
+       15568
+      ]
+     },
+     {
+      "ekle": "\t\t\tself.curNameAlpha[i] += (self.destNameAlpha[i] - self.curNameAlpha[i]) / hestyclock.EASING\n"
+     },
+     {
+      "kopya": [
+       15682,
+       73
+      ]
+     },
+     {
+      "ekle": "\t\t\tself.curGauge[i] += (self.destGauge[i] - self.curGauge[i]) / hestyclock.EASING\n"
+     },
+     {
+      "kopya": [
+       15824,
+       856
+      ]
+     },
+     {
+      "ekle": "\t\t\t\t\tself.curRotation[i] += rot / hestyclock.EASING\n"
+     },
+     {
+      "kopya": [
+       16719,
+       49
+      ]
+     },
+     {
+      "ekle": "\t\t\t\t\tself.curRotation[i] -= rot / hestyclock.EASING\n"
+     },
+     {
+      "kopya": [
+       16807,
+       1936
+      ]
+     }
+    ]
+   },
+   "introempire.py": {
+    "orijinal": "6697dc7013b5c043ce94ca5233941033f0d27891b3e5808207447561a20bd6ad",
+    "sonuc": "32066433ffccf9f0fc9404f71b75ce891558e134156fad0ce9d68ab9a97bf1ce",
+    "adimlar": [
+     {
+      "kopya": [
+       0,
+       57
+      ]
+     },
+     {
+      "ekle": "import hestyclock\n"
+     },
+     {
+      "kopya": [
+       57,
+       7997
+      ]
+     },
+     {
+      "ekle": "\t\t\t\tcurAlpha += (destAlpha - curAlpha) * hestyclock.STEP / 7\n"
+     },
+     {
+      "kopya": [
+       8097,
+       394
+      ]
+     }
+    ]
+   },
+   "introloading.py": {
+    "orijinal": "ba542c14d14381d5bf828223b86dc04bd90bf8c337bc98ab0298f03f38def728",
+    "sonuc": "72d5fe7dd93ca4c13204308e605c375d4c2f428d67c84d60ef4f57910eede175",
+    "adimlar": [
+     {
+      "kopya": [
+       0,
+       78
+      ]
+     },
+     {
+      "ekle": "import hestywarmup\n"
+     },
+     {
+      "kopya": [
+       78,
+       996
+      ]
+     },
+     {
+      "ekle": "\t\tself.warmUp=None\n\t\tself.isWarm=False\n"
+     },
+     {
+      "kopya": [
+       1074,
+       837
       ]
      },
      {
@@ -2527,14 +2650,50 @@
      {
       "kopya": [
        6804,
-       6328
+       2010
+      ]
+     },
+     {
+      "ekle": "\t\t\t(97, ui.__mem_func__(self.__WarmUp)),\n"
+     },
+     {
+      "kopya": [
+       8814,
+       675
+      ]
+     },
+     {
+      "ekle": "\t\t\tif self.warmUp:\n\t\t\t\treturn\n\n"
+     },
+     {
+      "kopya": [
+       9489,
+       29
+      ]
+     },
+     {
+      "ekle": "\t\t\tself.__SetProgress(progress if self.isWarm else progress * 3 // 10)\n"
+     },
+     {
+      "kopya": [
+       9550,
+       2818
+      ]
+     },
+     {
+      "ekle": "\tdef __WarmUp(self):\n\t\tif not self.warmUp:\n\t\t\tself.warmUp = hestywarmup.WarmUp(self.playerX, self.playerY)\n\t\tif self.warmUp.Step():\n\t\t\tself.__SetProgress(29 + int(68 * self.warmUp.Progress()))\n\t\telse:\n\t\t\tself.warmUp = None\n\t\t\tself.isWarm = True\n\n\tdef OnRender(self):\n\t\tif self.warmUp:\n\t\t\tself.warmUp.Render()\n\n"
+     },
+     {
+      "kopya": [
+       12368,
+       764
       ]
      }
     ]
    },
    "intrologin.py": {
     "orijinal": "809843412a974e06e652600490bcfc339a48b57926d8a279366c659c8ef0b229",
-    "sonuc": "29bc4a7e6c5a71ce742131027962bc1bcee9db34dcdda6fd105f0842c1a715e5",
+    "sonuc": "b3be499e1c4e71c1895a2e126af219efb4af8045fc0f87ce96d381e2c705837a",
     "adimlar": [
      {
       "kopya": [
@@ -2543,7 +2702,7 @@
       ]
      },
      {
-      "ekle": "import grp\nimport hestylanguage\nimport hestylogin\n"
+      "ekle": "import grp\nimport hestyclock\nimport hestylanguage\nimport hestylogin\n"
      },
      {
       "kopya": [
@@ -2638,7 +2797,16 @@
      {
       "kopya": [
        21479,
-       7839
+       6388
+      ]
+     },
+     {
+      "ekle": "\t\thestyclock.Measure()\n"
+     },
+     {
+      "kopya": [
+       27867,
+       1451
       ]
      },
      {
@@ -2699,6 +2867,63 @@
       "kopya": [
        38723,
        184
+      ]
+     }
+    ]
+   },
+   "introselect.py": {
+    "orijinal": "84f26a8cd964c0741dfd13cf946b030619b25b50715848cc7ea1d187903ee5d0",
+    "sonuc": "d29930abb3160f9a920d317e4260737369d6ae1e904305d099fdb311841a4e7c",
+    "adimlar": [
+     {
+      "kopya": [
+       0,
+       57
+      ]
+     },
+     {
+      "ekle": "import hestyclock\n"
+     },
+     {
+      "kopya": [
+       57,
+       20285
+      ]
+     },
+     {
+      "ekle": "\t\t\tself.curGauge[i] += (self.destGauge[i] - self.curGauge[i]) / hestyclock.EASING\n"
+     },
+     {
+      "kopya": [
+       20411,
+       202
+      ]
+     },
+     {
+      "ekle": "\t\t\tself.curNameAlpha[i] += (self.destNameAlpha[i] - self.curNameAlpha[i]) / hestyclock.EASING\n"
+     },
+     {
+      "kopya": [
+       20694,
+       635
+      ]
+     },
+     {
+      "ekle": "\t\t\t\tself.curRotation[i] += rot / hestyclock.EASING\n"
+     },
+     {
+      "kopya": [
+       21367,
+       48
+      ]
+     },
+     {
+      "ekle": "\t\t\t\tself.curRotation[i] -= rot / hestyclock.EASING\n"
+     },
+     {
+      "kopya": [
+       21453,
+       1003
       ]
      }
     ]
@@ -2826,6 +3051,75 @@
      }
     ]
    },
+   "ui.py": {
+    "orijinal": "d02003263e4e367868bedc6c589f6f84cc9297e5d7016f79ef07472fec331379",
+    "sonuc": "0875fa9aaaf84c33e3cddc11179e330659b9e2323314136e82cde30ad60820d7",
+    "adimlar": [
+     {
+      "kopya": [
+       0,
+       35
+      ]
+     },
+     {
+      "ekle": "import hestyclock\n"
+     },
+     {
+      "kopya": [
+       35,
+       21260
+      ]
+     },
+     {
+      "ekle": "\t\twndMgr.SetDelay(self.hWnd, int(delay / hestyclock.STEP))\n"
+     },
+     {
+      "kopya": [
+       21331,
+       77133
+      ]
+     }
+    ]
+   },
+   "uiphasecurtain.py": {
+    "orijinal": "3dafc642f0ee0c3d25760c8564487345bdf807f8298fbbd36a83220c8fe5913d",
+    "sonuc": "9180cb560c2e92b0dd78d07c745a0c50bb2eb7a7b28b425564b6f5bb1f080332",
+    "adimlar": [
+     {
+      "kopya": [
+       0,
+       70
+      ]
+     },
+     {
+      "ekle": "import hestyclock\n"
+     },
+     {
+      "kopya": [
+       70,
+       1025
+      ]
+     },
+     {
+      "ekle": "\t\t\tself.curAlpha += self.speed * hestyclock.STEP\n"
+     },
+     {
+      "kopya": [
+       1126,
+       318
+      ]
+     },
+     {
+      "ekle": "\t\t\tself.curAlpha -= self.speed * hestyclock.STEP\n"
+     },
+     {
+      "kopya": [
+       1475,
+       153
+      ]
+     }
+    ]
+   },
    "uipointreset.py": {
     "orijinal": "66bfb1dd3a3d2e2eac2c9b381688617a511202c2765ca51e34a9b45b58bb8cdc",
     "sonuc": "5a374d4e36ca6254c9d40028ea48d0d94c9b9382e37bc35f2f38b23c6d3fb091",
@@ -2867,12 +3161,39 @@
    },
    "uiquest.py": {
     "orijinal": "f897475f274b4bf6e4fc961cd942b325bd2ae25684dad21232d25639c29d823d",
-    "sonuc": "edc5395a302d124af9a488f1eb0d79608fb705e71e7954f41274d38633e397d6",
+    "sonuc": "38fce717ffacc620b965f320917dba73cf3917d5ea872aa9ace7e8c61ff5588c",
     "adimlar": [
      {
       "kopya": [
        0,
-       8332
+       56
+      ]
+     },
+     {
+      "ekle": "import hestyclock\n"
+     },
+     {
+      "kopya": [
+       56,
+       4386
+      ]
+     },
+     {
+      "ekle": "\t\t\tself.curAlpha += self.speed * hestyclock.STEP\n"
+     },
+     {
+      "kopya": [
+       4473,
+       146
+      ]
+     },
+     {
+      "ekle": "\t\t\tself.curAlpha -= self.speed * hestyclock.STEP\n"
+     },
+     {
+      "kopya": [
+       4650,
+       3682
       ]
      },
      {
@@ -2900,6 +3221,63 @@
       "kopya": [
        18133,
        5579
+      ]
+     }
+    ]
+   },
+   "uitip.py": {
+    "orijinal": "c80a1da715f6f3cabf44b57f9cd2869243ac1a238b06359bc910e79c2ef74411",
+    "sonuc": "1ecb00c0a588bd74c4e1bad80016cb83bbc4205f7380ddec6f7d2154d33f9c85",
+    "adimlar": [
+     {
+      "kopya": [
+       0,
+       56
+      ]
+     },
+     {
+      "ekle": "import hestyclock\n"
+     },
+     {
+      "kopya": [
+       56,
+       2355
+      ]
+     },
+     {
+      "ekle": "\t\t\tself.textBar.SetPosition(3, 5 - int(self.curPos))\n"
+     },
+     {
+      "kopya": [
+       2459,
+       274
+      ]
+     },
+     {
+      "ekle": "\t\t\tself.curPos += hestyclock.STEP\n\t\t\tself.textBar.SetPosition(3, 5 - int(self.curPos))\n"
+     },
+     {
+      "kopya": [
+       2801,
+       3148
+      ]
+     },
+     {
+      "ekle": "\t\t\tself.textBar.SetPosition(3, 8 - int(self.curPos))\n"
+     },
+     {
+      "kopya": [
+       5997,
+       725
+      ]
+     },
+     {
+      "ekle": "\t\t\tself.curPos += hestyclock.STEP\n\t\t\tself.textBar.SetPosition(3, 8 - int(self.curPos))\n"
+     },
+     {
+      "kopya": [
+       6790,
+       763
       ]
      }
     ]
@@ -4099,6 +4477,18 @@
    "hestylanguage.py": {
     "sonuc": "0d760b5222a1101a6bfcec89d1bd8b28f65ddb3982b0599933b4cd7c259bf6cb",
     "icerik": "aW1wb3J0IG9zCmltcG9ydCBzdWJwcm9jZXNzCmltcG9ydCBzeXMKCmltcG9ydCBhcHAKaW1wb3J0IGNvbmZpZwppbXBvcnQgZXZlbnQKCkxBTkdVQUdFUyA9ICJlbiBjeiBkZSBkayBlcyBmciBnciBodSBpdCBubCBwbCBwdCBybyBydSB0ciIuc3BsaXQoKQpMRVRURVIgPSAiaGVzdHlfbGFuZ3VhZ2VfIgoKbGV0dGVyQW5zd2VyTmVlZGVkID0gRmFsc2UKbWVudUV4cGVjdGVkID0gRmFsc2UKCgpkZWYgQ3VycmVudCgpOgoJcmV0dXJuIGNvbmZpZy5HZXRTdHJpbmcoImxvY2FsZS5sYW5ndWFnZSIsIExBTkdVQUdFU1swXSkKCgpkZWYgUHJvZ3JhbVBhdGgoKToKCWlmIHN5cy5wbGF0Zm9ybSA9PSAid2luMzIiOgoJCXJldHVybiBzeXMuZXhlY3V0YWJsZQoJaW1wb3J0IGN0eXBlcwoJcGF0aCA9IGN0eXBlcy5jcmVhdGVfc3RyaW5nX2J1ZmZlcig0MDk2KQoJY3R5cGVzLkNETEwoTm9uZSkuX05TR2V0RXhlY3V0YWJsZVBhdGgocGF0aCwgY3R5cGVzLmJ5cmVmKGN0eXBlcy5jX3VpbnQzMihsZW4ocGF0aCkpKSkKCXJldHVybiBvcy5mc2RlY29kZShwYXRoLnZhbHVlKQoKCmRlZiBDaG9vc2UobGFuZ3VhZ2UpOgoJY29uZmlnLlNldCgibG9jYWxlLmxhbmd1YWdlIiwgbGFuZ3VhZ2UpCgljb25maWcuU2F2ZSgpCglzdWJwcm9jZXNzLlBvcGVuKFtQcm9ncmFtUGF0aCgpXSwgY3dkPW9zLmdldGN3ZCgpLCBzdGRpbj1zdWJwcm9jZXNzLkRFVk5VTEwsIHN0YXJ0X25ld19zZXNzaW9uPVRydWUpCglhcHAuRXhpdCgpCgoKZGVmIE9uTGV0dGVyKGluZGV4LCBpY29uKToKCWdsb2JhbCBsZXR0ZXJBbnN3ZXJOZWVkZWQKCWlmIG5vdCBpY29uLnN0YXJ0c3dpdGgoTEVUVEVSKToKCQlyZXR1cm4gRmFsc2UKCWxldHRlckFuc3dlck5lZWRlZCA9IGljb25bbGVuKExFVFRFUik6XSAhPSBDdXJyZW50KCkKCWlmIGxldHRlckFuc3dlck5lZWRlZDoKCQlldmVudC5RdWVzdEJ1dHRvbkNsaWNrKGluZGV4KQoJcmV0dXJuIFRydWUKCgpkZWYgT25NZW51QW5ub3VuY2VkKCk6CglnbG9iYWwgbGV0dGVyQW5zd2VyTmVlZGVkLCBtZW51RXhwZWN0ZWQKCW1lbnVFeHBlY3RlZCA9IGxldHRlckFuc3dlck5lZWRlZAoJbGV0dGVyQW5zd2VyTmVlZGVkID0gRmFsc2UKCgpkZWYgT25XaW5kb3coaW5kZXgpOgoJZ2xvYmFsIG1lbnVFeHBlY3RlZAoJaWYgbm90IG1lbnVFeHBlY3RlZDoKCQlyZXR1cm4gRmFsc2UKCW1lbnVFeHBlY3RlZCA9IEZhbHNlCglldmVudC5TZWxlY3RBbnN3ZXIoaW5kZXgsIExBTkdVQUdFUy5pbmRleChDdXJyZW50KCkpKQoJZXZlbnQuQ2xlYXJFdmVudFNldChpbmRleCkKCXJldHVybiBUcnVlCg=="
+   },
+   "hestyclock.py": {
+    "sonuc": "ebdc498f9870a79474c1213fbb6a363b8ff81b4f7ff5006b0f9293847589c788",
+    "icerik": "aW1wb3J0IGFwcAoKU1RFUCA9IDEuMApFQVNJTkcgPSAxMC4wCgpsYXN0VGltZSA9IE5vbmUKCgpkZWYgTWVhc3VyZSgpOgoJZ2xvYmFsIFNURVAsIEVBU0lORywgbGFzdFRpbWUKCWlmIFNURVAgIT0gMS4wOgoJCXJldHVybgoJbm93ID0gYXBwLkdldFRpbWUoKQoJaWYgbGFzdFRpbWUgaXMgbm90IE5vbmUgYW5kIDAgPCBub3cgLSBsYXN0VGltZSA8IDAuMDEyOgoJCVNURVAgPSAwLjUKCQlFQVNJTkcgPSAxOS41CgkJYXBwLlNldENhbWVyYVNwZWVkKDUwKQoJbGFzdFRpbWUgPSBub3cK"
+   },
+   "hestyshadow.py": {
+    "sonuc": "95b02fa1e080be06fc9c8f33d0db97346ecc23b6743860bca778b5a34fd11afc",
+    "icerik": "aW1wb3J0IGFwcAppbXBvcnQgYmFja2dyb3VuZAoKTE9XRVNUX0ZQUyA9IDQwClNFQ09ORFMgPSAxMAoKCmNsYXNzIFNoYWRvd1N3aXRjaDoKCWRlZiBfX2luaXRfXyhzZWxmKToKCQlzZWxmLm5leHRUaW1lID0gMAoJCXNlbGYuc2xvd1NlY29uZHMgPSAwCgoJZGVmIFVwZGF0ZShzZWxmKToKCQlub3cgPSBhcHAuR2V0VGltZSgpCgkJaWYgbm93IDwgc2VsZi5uZXh0VGltZToKCQkJcmV0dXJuCgkJc2VsZi5uZXh0VGltZSA9IG5vdyArIDEKCQlzZWxmLnNsb3dTZWNvbmRzID0gc2VsZi5zbG93U2Vjb25kcyArIDEgaWYgMCA8IGFwcC5HZXRSZW5kZXJGUFMoKSA8IExPV0VTVF9GUFMgZWxzZSAwCgkJaWYgc2VsZi5zbG93U2Vjb25kcyA9PSBTRUNPTkRTOgoJCQliYWNrZ3JvdW5kLlNldFNoYWRvd0xldmVsKGJhY2tncm91bmQuU0hBRE9XX05PTkUpCg=="
+   },
+   "hestywarmup.py": {
+    "sonuc": "d2e4e97d627e2577e386ae0e9d422b64704684dea3c7e0ab1aa903916a2ca509",
+    "icerik": "aW1wb3J0IHRpbWUKCmltcG9ydCBhcHAKaW1wb3J0IGJhY2tncm91bmQKaW1wb3J0IGNocgppbXBvcnQgZGJnCmltcG9ydCBuZXQKCkFSRUFTID0gW1s0MDk2MDAsIDg5NjAwMCwgNTEyMDAwLCAxMDI0MDAwLCBbMTczLCAxNzQsIDEwMiwgMTA1LCAxMDEsIDE3OCwgMTc5LCAxMDQsIDEwNiwgMTgwLCAxODEsIDExNCwgMzAxLCAzMDIsIDExMCwgMTA3LCAxMDksIDE3MSwgMTExLCAxMTIsIDEwOCwgMTcyLCAxNzUsIDE3NiwgMTc3LCAzMDQsIDExMywgMTgyLCAxODMsIDExNSwgMzAzLCAxODQsIDE4NSwgMzUxLCAzNTIsIDEwMywgMzk1LCAzOTYsIDM5MywgMzkxLCAzNTQsIDM5MiwgMzk4LCAzOTcsIDIwMDQ5LCAyMDA1MCwgMjAwNTEsIDIwMDUyLCAyMDA0NywgOTAwOSwgODAwMywgMTUxLCAxNTIsIDE1MywgMTU0LCAxNTUsIDIwMDI5LCAyMDAzMCwgODAwMiwgODAwMSwgMzk0LCAxOTEsIDEzNiwgMTM4LCAxNDIsIDE0NCwgMjAzMDAsIDIwMzAxLCAyMDMwMiwgMjAzMDMsIDIwMzA0LCAyMDMwNSwgMjAzMDYsIDIwMzA3LCA5MDAxLCA5MDAyLCA5MDAzLCA5MDA1LCA5MDA2LCAyMDAxNiwgMjAwOTEsIDIwMDA4LCAyMDAyMywgMjAzNDksIDIwMDAyLCAyMDAwMywgMjAwMDUsIDIwMDA2LCAyMDAxMSwgMjAwMTgsIDIwMDI1LCAxMDAwMSwgMjAwMDksIDkwMTIsIDExMDAwLCAxMTAwMSwgMjAwNDEsIDIwMzU1LCAyMDM1NCwgMjAzNTgsIDIwMzU3LCAyMDA4NCwgMjAwODYsIDIwMDg3LCAyMDA5MCwgMjAwMDEsIDgwMDUsIDgwMDQsIDE5MiwgMTkzLCAxOTRdXSwgWzMwNzIwMCwgODE5MjAwLCA0MDk2MDAsIDkyMTYwMCwgWzUwMiwgNDAzLCA0MDIsIDUwMSwgNDAxLCA0NTMsIDQ1NCwgNDA0LCA0MDUsIDMwMSwgNTAzLCA1NTQsIDU1MywgNDU1LCA0NTYsIDU1MSwgNTUyLCA1MDQsIDMwMiwgNDA2LCA0NTEsIDIwMDQ5LCAyMDA1MCwgMjAwNTEsIDIwMDUyLCAyMDA1MywgMjAwNTQsIDIwMDQ3LCA4MDA2LCA4MDA3LCA4MDA1LCA1OTEsIDIwMDI5LCAyMDAzMCwgNDk0LCA0OTMsIDQ5MSwgNDkyLCA5MDAxLCA5MDAyLCA5MDAzLCA5MDA1LCA5MDA2LCAyMDAxNiwgMjAwMDksIDIwMzQ5LCAyMDAxNSwgMjAwMTAsIDIwMDIwLCAyMDAyMiwgMjAwMTIsIDIwMDE0LCAyMDAxNywgMjAwMTksIDIwMDIxLCAyMDAyNCwgMjAwMjUsIDEwMDAyLCAxMDAyMCwgMTAwNjcsIDkwMTIsIDExMDAwLCAxMTAwMSwgMjAwNDIsIDIwMzY0LCAyMDA5MywgMzMxLCAzMzIsIDMzMywgMzM0LCA0MzEsIDQzMiwgNDMzLCA0MzQsIDQzNSwgNDM2LCA1MzEsIDUzMiwgNTMzLCA1MzRdXSwgWzEyODAwMCwgMCwgMTc5MjAwLCA1MTIwMCwgWzEzMywgMTMxLCAxMzUsIDEzOSwgMTQxLCAxNDAsIDE0MywgMTM4LCAxMzIsIDEzNCwgMjAwNTIsIDIwMDUzLCAyMDA1NCwgMjAwNTUsIDIwMDU2LCAyMDA1NywgMjAwNDcsIDEwMDE5LCA5MDEyXV0sIFs3NjgwMDAsIDQzNTIwMCwgODQ0ODAwLCA1MTIwMDAsIFs1MTAxLCA1MTAzLCA1MTAyLCA1MTA0LCAyMDM1MiwgNTE2MSwgMTAwNjgsIDEwNTAxLCAxMDUwMiwgMTA1MDMsIDEwNTA0LCAxMDUwNSwgMTA1MDYsIDEwNTA3LCAxMDUwOCwgMTA1MDksIDEwNTEwLCAxMDUxMSwgMTA1MTIsIDEwNTEzLCAxMDUxNCwgMTA1MTUsIDEwNTE2LCAxMDUxNywgMTA1MTgsIDEwNTE5LCAxMDUyMCwgMTA1MjEsIDEwNTIyLCAxMDUyMywgMTA1MjRdXSwgWzIwNDgwMCwgMjA0ODAwLCAyNTYwMDAsIDI1NjAwMCwgWzkwMDMsIDkwMDUsIDIwMDE2LCA5MDEyXV0sIFswLCAxMDI0MDAsIDEwMjQwMCwgMjMwNDAwLCBbMTAyLCAxMDEsIDEwNSwgMTc4LCAxNzksIDEwNiwgMTczLCAxNzQsIDMwMSwgMTEwLCAxODAsIDE4MSwgMzAyLCAxMDksIDE3MSwgMTA0LCAxMTEsIDExNCwgMTcyLCAxNzUsIDE3NiwgMTc3LCAxMDcsIDEwOCwgMTEzLCAzMDQsIDExMiwgMTE1LCAxODIsIDE4MywgMTg0LCAxODUsIDMwMywgMzUxLCAzNTIsIDEwMywgMzk1LCAzOTYsIDM5MywgMzkxLCAzNTQsIDM5MiwgMzk4LCAzOTcsIDIwMDQ5LCAyMDA1MCwgMjAwNTEsIDIwMDUyLCAyMDA0NywgOTAwOSwgODAwMywgMTUxLCAxNTIsIDE1MywgMTU0LCAxNTUsIDIwMDI5LCAyMDAzMCwgODAwMiwgODAwMSwgMzk0LCAxOTEsIDEzNiwgMTM4LCAxNDIsIDE0NCwgMjAzMjAsIDIwMzIxLCAyMDMyMiwgMjAzMjMsIDIwMzI0LCAyMDMyNSwgMjAzMjYsIDIwMzI3LCA5MDAxLCA5MDAyLCA5MDAzLCA5MDA1LCA5MDA2LCAyMDAxNiwgMjAwOTEsIDIwMzQ5LCAyMDAwOCwgMjAwMjMsIDIwMDAyLCAyMDAwMywgMjAwMDUsIDIwMDA2LCAyMDAxMSwgMjAwMTgsIDIwMDI1LCAxMDAwMywgMjAwMDksIDkwMTIsIDExMDAyLCAxMTAwMywgMjAwNDEsIDIwMzU1LCAyMDM1NCwgMjAzNTgsIDIwMzU3LCAyMDA4NCwgMjAwODYsIDIwMDg3LCAyMDA5MCwgMjAwMDEsIDgwMDUsIDgwMDQsIDE5MiwgMTkzLCAxOTRdXSwgWzEwMjQwMCwgMjA0ODAwLCAyMDQ4MDAsIDMwNzIwMCwgWzUwMiwgNDAzLCA0MDIsIDUwMSwgNDAxLCA0NTMsIDQ1NCwgNDA0LCA0MDUsIDU1MSwgNTUyLCAzMDEsIDQ1NSwgNDU2LCA1MDMsIDU1NCwgNTUzLCA0MDYsIDMwMiwgNTA0LCA0NTEsIDIwMDQ5LCAyMDA1MCwgMjAwNTEsIDIwMDUyLCAyMDA1MywgMjAwNTQsIDIwMDQ3LCA4MDA2LCA4MDA3LCA4MDA1LCA1OTEsIDIwMDI5LCAyMDAzMCwgNDk0LCA0OTMsIDQ5MiwgNDkxLCA5MDAxLCA5MDAyLCA5MDAzLCA5MDA1LCA5MDA2LCAyMDAxNiwgMjAzNDksIDIwMDE1LCAyMDAxMCwgMjAwMjAsIDIwMDIyLCAyMDAxMiwgMjAwMTQsIDIwMDE3LCAyMDAxOSwgMjAwMjEsIDIwMDI0LCAyMDAyNSwgMTAwMDQsIDEwMDIyLCAxMDA2OSwgMjAwMDksIDkwMTIsIDExMDAyLCAxMTAwMywgMjAwNDIsIDIwMzY0LCAyMDA5MywgMzMxLCAzMzIsIDMzMywgMzM0LCA0MzEsIDQzMiwgNDMzLCA0MzQsIDQzNSwgNDM2LCA1MzEsIDUzMiwgNTMzLCA1MzRdXSwgWzE3OTIwMCwgMCwgMjMwNDAwLCA1MTIwMCwgWzEzMywgMTM1LCAxMzEsIDEzOSwgMTQxLCAxMzgsIDE0MCwgMTQzLCAxMzIsIDEzNCwgMjAwNTIsIDIwMDUzLCAyMDA1NCwgMjAwNTUsIDIwMDU2LCAyMDA1NywgMjAwNDcsIDEwMDIxLCA5MDEyXV0sIFs4NDQ4MDAsIDQzNTIwMCwgOTIxNjAwLCA1MTIwMDAsIFs1MTAxLCA1MTAzLCA1MTAyLCA1MTA0LCAyMDM1MiwgNTE2MSwgMTAwNzAsIDEwNTAxLCAxMDUwMiwgMTA1MDMsIDEwNTA0LCAxMDUwNSwgMTA1MDYsIDEwNTA3LCAxMDUwOCwgMTA1MDksIDEwNTEwLCAxMDUxMSwgMTA1MTIsIDEwNTEzLCAxMDUxNCwgMTA1MTUsIDEwNTE2LCAxMDUxNywgMTA1MTgsIDEwNTE5LCAxMDUyMCwgMTA1MjEsIDEwNTIyLCAxMDUyMywgMTA1MjRdXSwgWzYxNDQwMCwgMzg0MDAwLCA2NjU2MDAsIDQzNTIwMCwgWzkwMDMsIDkwMDUsIDIwMDE2LCA5MDEyXV0sIFs5MjE2MDAsIDIwNDgwMCwgMTAyNDAwMCwgMzMyODAwLCBbMTA2LCAxNzMsIDE3NCwgMTAyLCAxNzgsIDE3OSwgMTAxLCAxMDUsIDExMCwgMzAxLCAxMDQsIDE4MCwgMTgxLCAzMDIsIDExMSwgMTE0LCAxMDksIDE3MSwgMTEzLCAxMDcsIDE3MiwgMTA4LCAxNzUsIDE3NiwgMTc3LCAxMTUsIDMwNCwgMTEyLCAxODQsIDE4NSwgMTgyLCAxODMsIDMwMywgMzUxLCAzNTIsIDEwMywgMzk1LCAzOTYsIDM5MywgMzkxLCAzNTQsIDM5MiwgMzk4LCAzOTcsIDIwMDQ5LCAyMDA1MCwgMjAwNTEsIDIwMDUyLCAyMDA0NywgOTAwOSwgODAwMywgMTUxLCAxNTIsIDE1MywgMTU0LCAxNTUsIDE5MSwgMjAwMjksIDIwMDMwLCA4MDAyLCA4MDAxLCAzOTQsIDEzNiwgMTM4LCAxNDIsIDE0NCwgMjAzNDAsIDIwMzQxLCAyMDM0MiwgMjAzNDMsIDIwMzQ0LCAyMDM0NSwgMjAzNDYsIDIwMzQ3LCA5MDAxLCA5MDAyLCA5MDAzLCA5MDA1LCA5MDA2LCAyMDAxNiwgMjAwOTUsIDIwMzQ5LCAyMDAwOCwgMjAwMjMsIDIwMDAyLCAyMDAwMywgMjAwMDUsIDIwMDA2LCAyMDAxMSwgMjAwMTgsIDIwMDI1LCAxMDAwNSwgMjAwMDksIDkwMTIsIDExMDA0LCAxMTAwNSwgMjAwNDEsIDIwMzU1LCAyMDM1NCwgMjAzNTgsIDIwMzU3LCAyMDA4NCwgMjAwODYsIDIwMDg3LCAyMDA5MCwgMjAwMDEsIDgwMDUsIDgwMDQsIDE5MiwgMTkzLCAxOTRdXSwgWzgxOTIwMCwgMjA0ODAwLCA5MjE2MDAsIDMwNzIwMCwgWzUwMiwgNTAxLCA0MDMsIDQwMiwgNDAxLCA0NTMsIDQ1NCwgNDA0LCA0MDUsIDU1MSwgNTUyLCAzMDEsIDUwMywgNTU0LCA1NTMsIDQ1NSwgNDU2LCA0MDYsIDMwMiwgNTA0LCA0NTEsIDIwMDQ5LCAyMDA1MCwgMjAwNTEsIDIwMDUyLCAyMDA1MywgMjAwNTQsIDIwMDQ3LCA4MDA3LCA4MDA2LCA4MDA1LCA1OTEsIDIwMDI5LCAyMDAzMCwgNDkxLCA0OTMsIDQ5MiwgNDk0LCA5MDAxLCA5MDAyLCA5MDAzLCA5MDA1LCA5MDA2LCAyMDAxNiwgMjAzNDksIDIwMDE1LCAyMDAxMCwgMjAwMjAsIDIwMDIyLCAyMDAxMiwgMjAwMTQsIDIwMDE3LCAyMDAxOSwgMjAwMjEsIDIwMDI0LCAyMDAyNSwgMTAwMDYsIDEwMDI0LCAyMDAwOSwgMTAwNzEsIDkwMTIsIDExMDA0LCAxMTAwNSwgMjAwNDIsIDIwMzY0LCAyMDA5MywgMzMxLCAzMzIsIDMzMywgMzM0LCA0MzEsIDQzMiwgNDMzLCA0MzQsIDQzNSwgNDM2LCA1MzEsIDUzMiwgNTMzLCA1MzRdXSwgWzIzMDQwMCwgMCwgMjgxNjAwLCA1MTIwMCwgWzEzMywgMTMxLCAxNDEsIDEzNSwgMTM5LCAxNDAsIDE0MywgMTM4LCAxMzIsIDEzNCwgMjAwNTIsIDIwMDUzLCAyMDA1NCwgMjAwNTUsIDIwMDU2LCAyMDA1NywgMjAwNDcsIDEwMDIzLCA5MDEyXV0sIFs5MjE2MDAsIDQzNTIwMCwgOTk4NDAwLCA1MTIwMDAsIFs1MTAxLCA1MTAzLCA1MTAyLCA1MTA0LCAyMDM1MiwgNTE2MSwgMTAwNzIsIDEwNTAxLCAxMDUwMiwgMTA1MDMsIDEwNTA0LCAxMDUwNSwgMTA1MDYsIDEwNTA3LCAxMDUwOCwgMTA1MDksIDEwNTEwLCAxMDUxMSwgMTA1MTIsIDEwNTEzLCAxMDUxNCwgMTA1MTUsIDEwNTE2LCAxMDUxNywgMTA1MTgsIDEwNTE5LCAxMDUyMCwgMTA1MjEsIDEwNTIyLCAxMDUyMywgMTA1MjRdXSwgWzI1NjAwMCwgODE5MjAwLCAzMDcyMDAsIDg3MDQwMCwgWzkwMDMsIDkwMDUsIDIwMDE2LCA5MDEyXV0sIFszNTg0MDAsIDE1MzYwMCwgNTEyMDAwLCAzMDcyMDAsIFsxMTA1LCAxMTA2LCA5MDIsIDExMDQsIDExNzEsIDExMDMsIDExMDEsIDkwMywgMTEwMiwgOTAxLCA5MDQsIDkwNSwgMTEwNywgOTA2LCA5MzMsIDkzNiwgOTA3LCA5MzIsIDkzMSwgOTM0LCA5MzUsIDkzNywgMjAwNTQsIDIwMDU1LCAyMDA1NiwgMjAwNTcsIDIwMDU4LCAyMDA1OSwgMjAwNDcsIDgwMTMsIDIwMzU5LCA4MDExLCAxMDAwNywgMTAwMDksIDEwMDExLCAxMDAyNiwgOTAxMiwgMjAzNzEsIDIwMDk3LCAyMDA5OCwgMjAwOTksIDE5MDFdXSwgWzU4ODgwMCwgNjE0NDAwLCA3NDI0MDAsIDc2ODAwMCwgWzIyMDEsIDIyMDMsIDIyMDIsIDIyMDQsIDIyMDUsIDIwMDU1LCAyMDA1NiwgMjAwNTcsIDIwMDU4LCAyMDA1OSwgMjAwNDcsIDgwMTQsIDIyOTEsIDEwMDA4LCAxMDAxMCwgMTAwMTIsIDkwMTIsIDEwMDYxLCAyMDA5NywgMjAwOTgsIDIwMDk5LCAyMDM5NCwgMjIwNl1dLCBbMjA0ODAwLCA0ODY0MDAsIDM1ODQwMCwgNjQwMDAwLCBbMjEwMywgMjEwMiwgMjAwMSwgMjAwMiwgMjAwMywgMjEwNCwgMjEwNiwgMjA1MSwgMjA1MiwgMjAwNCwgMjE1OCwgMjA1MywgMjA1NCwgMjEwNSwgMjEwNywgMjAwNSwgMjEwOCwgMjEzMSwgMjAwNTIsIDIwMDUzLCAyMDA1NCwgMjAwNTUsIDIwMDU2LCAyMDA1NywgMjAwNDcsIDYwMDIsIDYwMDQsIDYwMDMsIDgwMDgsIDgwMDksIDgwMTAsIDEwMDA4LCAxMDAxMCwgMTAwMTIsIDEwMDE2LCAxMDAyOSwgMTAwNzQsIDEwMDc2LCA5MDEyLCAyMDA5NywgMjAwOTgsIDIwMDk5LCAyMTkxXV0sIFsyNTYwMDAsIDY2NTYwMCwgNDA5NjAwLCA4MTkyMDAsIFs2MzIsIDYzMywgNjMxLCA3MDIsIDYzNCwgNzAxLCA2NTYsIDYzNiwgNzA0LCA2MzUsIDcwNSwgNzAzLCA2NTQsIDY1NSwgNjU3LCA3NTEsIDIxMDMsIDY1MSwgNjUzLCA2NTIsIDcwNiwgNjM3LCA3NTIsIDc1MywgNzU3LCA3NTQsIDc1NSwgNzU2LCA3MDcsIDIwMDUyLCAyMDA1MywgMjAwNTQsIDIwMDU1LCAyMDA1NiwgMjAwNDcsIDgwMDksIDUzMSwgNTMyLCA1MzMsIDUzNCwgNjAxLCA2MDIsIDYwMywgNjA0LCAxMDAwNywgMTAwMDksIDEwMDExLCAxMDAxMywgMjAzNTMsIDkwMTIsIDIwMzU2LCAyMDA5NywgMjAwOTgsIDIwMDk5LCAyMDA5MSwgMjAwOTMsIDY5MV1dLCBbNTM3NjAwLCA1MTIwMCwgNjQwMDAwLCAxNTM2MDAsIFsxMzAxLCAxMzAzLCA3MzIsIDEzMDIsIDczMSwgNzM3LCA3MzYsIDc3NiwgNzc3LCA3MzUsIDczMywgNzM0LCA3NzQsIDEzMDUsIDEzMzIsIDc3NSwgNzcxLCA3NzIsIDc3MywgMjAwNTQsIDIwMDU1LCAyMDA1NiwgMjAwNTcsIDIwMDU4LCAyMDA1OSwgMjAwNDcsIDEwMDE0LCAyMDM0OCwgOTAxMiwgMjAzNjMsIDIwMzY5LCAyMDM3MCwgMjAwOTcsIDIwMDk4LCAyMDA5OSwgMjAzNjcsIDc5MSwgMTMwNF1dLCBbMjA0ODAwLCA2NjU2MDAsIDI4MTYwMCwgNzQyNDAwLCBbMTAwMiwgMTAwMSwgMTAwMywgMTAwNCwgMTAzMSwgMTAzMiwgODAxNV1dLCBbMjgxNjAwLCAwLCAzMzI4MDAsIDUxMjAwLCBbMjMwMiwgMjMwMywgMjMwNCwgMjMwNSwgMjMwMSwgODAyNCwgODAyNSwgMTAwMjUsIDEwMDI4LCAxMDA2NSwgOTAxMl1dLCBbMTA0OTYwMCwgMCwgMTEyNjQwMCwgNzY4MDAsIFsyMzEyLCAyMzEzLCAyMzE0LCAyMzE1LCAyMzExLCA4MDI2LCA4MDI3LCAxMDAyNywgMTAwNjYsIDIwMDk2LCA5MDEyLCAyMzA3XV0sIFsxMDQ5NjAwLCA3MTY4MDAsIDExNTIwMDAsIDgxOTIwMCwgWzEzMywgMTUwMiwgMTUwMSwgMTQwMSwgMTYwMSwgMTM1LCAxNDEsIDEzOSwgMTMxLCAxNDAsIDE0MywgMTYwMiwgMTM4LCAxNTAzLCAxMzQsIDEzMiwgMTAwMzAsIDEwMDMyLCA5MDEyXV0sIFs4MTkyMDAsIDcxNjgwMCwgODcwNDAwLCA3NjgwMDAsIFsxNjAxLCAxNjAyLCAxNDAxLCAxNDAyLCAxNjAzLCAxNDAzLCAxMDAzMSwgODAyNSwgODAyNF1dLCBbNjY1NjAwLCA0MzUyMDAsIDc2ODAwMCwgNTM3NjAwLCBbMjEzNiwgMjEzMywgMjEzNywgMjA2NCwgMjA2MiwgMjA2MSwgMjEzMiwgMjA2MywgMjA2NSwgMjEzNCwgMjEzNSwgMjEzOCwgMjAwODksIDEwMDk4LCAyMDkzXV0sIFswLCAxMjAzMjAwLCAxNTM2MDAsIDEzNTY4MDAsIFsyNDAxLCAyNDAyLCAxMTM2LCAxMTMxLCAxMTMyLCAxMTM3LCAxMTMzLCAxMTM1LCAxMTM0LCAyNDAzLCAxMDA4MCwgMTAwNzgsIDMwMTIzLCAzMDEyNCwgMzAxMjUsIDMwMTI2LCAzMDEyNywgMTE5Ml1dLCBbMTUzNjAwLCAxMjAzMjAwLCAzMDcyMDAsIDEzNTY4MDAsIFsyNDExLCAyNDAxLCAyNDAyLCAyNDEyLCAyNDEzLCAyNDAzLCAyNDE0LCAxMDA3OSwgMzAxMjEsIDMwMTIyLCAzMDEyOCwgMjQ5MV1dLCBbODE5MjAwLCAwLCA4NDQ4MDAsIDI1NjAwLCBbMjAzNTEsIDkwMTFdXSwgWzAsIDI1NjAwLCA3NjgwMCwgMTAyNDAwLCBbOTAxMl1dLCBbNTEyMDAsIDQ4NjQwMCwgMTI4MDAwLCA1NjMyMDAsIFsyMDMyLCAyMDMxLCAyMDMzLCAyMDM0LCAyMDM1LCAyMDM2LCAxMDAxNSwgMjAwODgsIDIwMzY1LCAyMDM2MiwgMjA5MV1dLCBbODE5MjAwLCA1MTIwMCwgODk2MDAwLCAxMjgwMDAsIFsyMDM1Ml1dLCBbMTI4MDAwLCA2NDAwMDAsIDIwNDgwMCwgNzE2ODAwLCBbNTExMSwgNTExMywgNTExMiwgNTExNCwgNTExNSwgMjAzNjAsIDIwMzYxLCA1MTYyLCAxMDA3MywgMTA2MDEsIDEwNjAyLCAxMDYwMywgMTA2MDQsIDEwNjA1LCAxMDYwNiwgMTA2MDcsIDEwNjA4LCAxMDYwOSwgMTA2MTAsIDEwNjExLCAxMDYxMiwgMTA2MTMsIDEwNjE0LCAxMDYxNSwgMTA2MTYsIDEwNjE3LCAxMDYxOCwgMTA2MTksIDEwNjIwLCAxMDYyMSwgMTA2MjIsIDEwNjIzLCAxMDYyNCwgMTA2MjUsIDEwNjI2XV0sIFsxMjgwMDAsIDcxNjgwMCwgMjA0ODAwLCA3OTM2MDAsIFs1MTIxLCA1MTIzLCA1MTI0LCA1MTU1LCA1MTU2LCA1MTIyLCA1MTUzLCA1MTU0LCA1MTUxLCA1MTUyLCA1MTI1LCA1MTI2LCA1MTYzLCAxMDA3NSwgMTA3MDEsIDEwNzAyLCAxMDcwMywgMTA3MDQsIDEwNzA1LCAxMDcwNiwgMTA3MDcsIDEwNzA4LCAxMDcwOSwgMTA3MTAsIDEwNzExLCAxMDcxMiwgMTA3MTMsIDEwNzE0LCAxMDcxNSwgMTA3MTYsIDEwNzE3LCAxMDcxOCwgMTA3MTksIDEwNzIwLCAxMDcyMSwgMTA3MjIsIDEwNzIzLCAxMDcyNCwgMTA3MjUsIDEwNzI2XV0sIFs4NzA0MDAsIDAsIDkyMTYwMCwgNTEyMDAsIFsyMDM1OF1dLCBbMTE1MjAwMCwgMCwgMTIyODgwMCwgNzY4MDAsIFsxMTU3LCAxMTU2LCAxMTUzLCAxMTUyLCAxMTU1LCAxMTU0XV0sIFsxMTc3NjAwLCAxMDI0MDAsIDEyMjg4MDAsIDIwNDgwMCwgWzExNTEsIDExNTMsIDExNTIsIDExNTUsIDExNTQsIDExNTcsIDExNTYsIDEzMDYsIDIwMDgxXV0sIFsxMTc3NjAwLCAyMDQ4MDAsIDEyMjg4MDAsIDMwNzIwMCwgWzExNTEsIDExNTMsIDExNTIsIDExNTUsIDExNTQsIDExNTcsIDExNTYsIDEzMDYsIDIwMDgxXV0sIFsxMTc3NjAwLCAzMDcyMDAsIDEyMjg4MDAsIDQwOTYwMCwgWzExNTEsIDExNTMsIDExNTIsIDExNTUsIDExNTQsIDExNTcsIDExNTYsIDEzMDYsIDIwMDgxXV0sIFsxMjI4ODAwLCAwLCAxMzMxMjAwLCAxMDI0MDAsIFsyMTkxXV0sIFs5NzI4MDAsIDEwMjQwMCwgMTAyNDAwMCwgMTUzNjAwLCBbMTExMDAsIDExMTAxLCAxMTEwNiwgMTExMDcsIDkwMTJdXSwgWzkyMTYwMCwgMTUzNjAwLCA5NzI4MDAsIDIwNDgwMCwgWzExMTA0LCAxMTEwNSwgMTExMTAsIDExMTExLCAxMTEwOSwgOTAxMl1dLCBbOTcyODAwLCAxNTM2MDAsIDEwMjQwMDAsIDIwNDgwMCwgWzExMTAyLCAxMTEwMywgMTExMDgsIDExMTA5LCA5MDEyXV0sIFs4MzIwMCwgMCwgMTA4ODAwLCAyNTYwMCwgWzExMDAxLCAxMTAwMywgMTEwMDVdXSwgWzgxOTIwMCwgMTA0OTYwMCwgODcwNDAwLCAxMTAwODAwLCBbMjQxMSwgMjQxMywgMjQxMiwgMjQxNCwgODAzMSwgODAzMiwgODAzMywgODAzNCwgMzAxMjFdXSwgWzMwNzIwMCwgMTIwMzIwMCwgNTEyMDAwLCAxNDA4MDAwLCBbMjUwMiwgMjUwMSwgMjUwMywgMjUwNCwgMjUwNSwgMzAxMDFdXSwgWzUxMjAwLCA1NjMyMDAsIDEyODAwMCwgNjQwMDAwLCBbMjA3MywgMjA3MiwgMjA3NCwgMjA3MSwgMjA3NSwgMzAxMzAsIDEwMDk3XV0sIFsxMDI0MDAwLCAxNjY0MDAwLCAxMTc3NjAwLCAxODE3NjAwLCBbMzAwMiwgMzAwMywgMzUwMiwgMzIwMiwgMzAwMSwgMzAwNCwgMzUwMywgMzUwMSwgMzIwMywgMzIwMSwgMzAwNSwgMzIwNCwgMzUwNCwgMzIwNSwgMzUwNSwgMjAwMjUsIDIwMzczLCAyMDA0NywgMjAwNTcsIDIwMDU4LCAyMDA1OSwgMzAzMDEsIDMwMzAyLCAzMDMwMywgMzAzMDQsIDMwMzA1LCA4MDUxLCA4MDUyLCAyMDAyOSwgMjAwMzAsIDkwMDEsIDkwMDIsIDkwMDMsIDkwMDUsIDkwMTIsIDIwMDA0LCA5MDA5LCAyMDAxMCwgMjAwMTYsIDIwMDAxLCAyMDAxNywgMjAzNzgsIDIwMzQ5LCAyMDM4MCwgMjAzODEsIDIwMzgyLCAyMDM3NywgMjAzODMsIDEwMTAxLCAxMDEwMywgMzA5MCwgMzA5MSwgMzI5MCwgMzI5MSwgMzU5MF1dLCBbMTE3NzYwMCwgMTY2NDAwMCwgMTM1NjgwMCwgMTc2NjQwMCwgWzMzMDIsIDMzMDMsIDM4MDIsIDM4MDMsIDMzMDEsIDMxMDIsIDMzMDQsIDMxMDMsIDM4MDEsIDM4MDQsIDMzMDUsIDMxMDEsIDMxMDQsIDM4MDUsIDMxMDUsIDIwMDQ3LCAyMDA1NywgMjAwNTgsIDIwMDU5LCAzMDMwMSwgMzAzMDIsIDMwMzAzLCAzMDMwNCwgMzAzMDUsIDgwNTYsIDM5MDgsIDM5MDcsIDIwMzc1LCAzOTEwLCAzOTA5LCAzOTA2LCAzOTA1LCAzOTExLCAzOTEyLCAzOTEzLCAxMDEwNCwgMjAzNzQsIDgwNTQsIDM4OTAsIDM4OTEsIDMzOTAsIDMzOTFdXSwgWzEwNDk2MDAsIDE1MTA0MDAsIDExMjY0MDAsIDE2NjQwMDAsIFszNTAyLCAzNTAzLCAzNDAyLCAzNjAyLCAzNTA0LCAzNDAzLCAzNDAxLCAzNjAzLCAzNjAxLCAzNDA0LCAzNTA1LCAzNjA0LCAzNTAxLCAzNDA1LCAzNjA1LCAyMDA0NywgMjAwNTcsIDIwMDU4LCAyMDA1OSwgMzAzMDEsIDMwMzAyLCAzMDMwMywgMzAzMDQsIDMwMzA1LCA4MDUyLCA4MDUzLCAyMDM3NSwgMTAxMDAsIDIwMzc5LCAyMDM3NCwgMzQ5MCwgMzQ5MSwgMzY5MCwgMzY5MSwgMzU5MCwgMzU5MV1dLCBbMTEyNjQwMCwgMTUxMDQwMCwgMTIyODgwMCwgMTY2NDAwMCwgWzM3MDIsIDM1NTIsIDMxMDIsIDM3MDMsIDM3MDEsIDM1NTMsIDMxMDMsIDM1NTEsIDMxMDEsIDM3MDQsIDM1NTQsIDMxMDQsIDM3MDUsIDM1NTUsIDMxMDUsIDIwMDQ3LCAyMDA1NywgMjAwNTgsIDIwMDU5LCAzMDMwMSwgMzAzMDIsIDMwMzAzLCAzMDMwNCwgMzAzMDUsIDgwNTUsIDgwNTQsIDM5MDQsIDEwMTAyLCAxMDEwNSwgMzU5NSwgMzU5NiwgMzc5MCwgMzc5MSwgMzE5MCwgMzE5MV1dLCBbNzQyNDAwLCA2MTQ0MDAsIDgxOTIwMCwgNjkxMjAwLCBbNjAwMiwgNjAwMSwgNjAwMywgNjAwOCwgNjAwNywgNjAwNiwgNjAwOSwgMjAzODUsIDIwMzkzLCAyMDM5MCwgNjA5MV1dXQpUT1dOUyA9ICgibWV0aW4yX21hcF9hMSIsICJtZXRpbjJfbWFwX2IxIiwgIm1ldGluMl9tYXBfYzEiLCAibWV0aW4yX21hcF9hMyIsICJtZXRpbjJfbWFwX2IzIiwgIm1ldGluMl9tYXBfYzMiKQpQTEFZRVJfUkFDRVMgPSByYW5nZSg4KQpGSVJTVF9TTE9UID0gMHg3RkZGMDAwMApHUk9VUCA9IDYKTE9OR0VTVCA9IDUuMAoKCmRlZiBNb25zdGVycyh4LCB5KToKCWZvciBsZWZ0LCB0b3AsIHJpZ2h0LCBib3R0b20sIG1vbnN0ZXJzIGluIEFSRUFTOgoJCWlmIGxlZnQgPD0geCA8IHJpZ2h0IGFuZCB0b3AgPD0geSA8IGJvdHRvbToKCQkJcmV0dXJuIG1vbnN0ZXJzCglyZXR1cm4gW10KCgpkZWYgQ3JlYXRlKHNsb3QsIHJhY2UsIGlzUGxheWVyLCB4LCB5KToKCWNoci5DcmVhdGVJbnN0YW5jZShzbG90KQoJY2hyLlNlbGVjdEluc3RhbmNlKHNsb3QpCgljaHIuU2V0VmlydHVhbElEKHNsb3QpCgljaHIuU2V0SW5zdGFuY2VUeXBlKGNoci5JTlNUQU5DRV9UWVBFX1BMQVlFUiBpZiBpc1BsYXllciBlbHNlIGNoci5JTlNUQU5DRV9UWVBFX0VORU1ZKQoJY2hyLlNldFJhY2UocmFjZSkKCWNoci5TZXRBcm1vcigwKQoJaWYgaXNQbGF5ZXI6CgkJY2hyLlNldEhhaXIoMCkKCWNoci5TZXRNb3Rpb25Nb2RlKGNoci5NT1RJT05fTU9ERV9HRU5FUkFMKQoJY2hyLlNldExvb3BNb3Rpb24oY2hyLk1PVElPTl9XQUlUKQoJY2hyLlNldFBpeGVsUG9zaXRpb24oaW50KHgpLCBpbnQoeSkpCgoKY2xhc3MgV2FybVVwOgoJZGVmIF9faW5pdF9fKHNlbGYsIGdsb2JhbFgsIGdsb2JhbFkpOgoJCW93biA9IG5ldC5HZXRNYWluQWN0b3JSYWNlKCkKCQltb25zdGVycyA9IE1vbnN0ZXJzKGdsb2JhbFgsIGdsb2JhbFkpCgkJc2VsZi5ncm91cHMgPSBbWyhvd24sIFRydWUpXV0KCQlzZWxmLmdyb3VwcyArPSBbWyhtb25zdGVyLCBGYWxzZSkgZm9yIG1vbnN0ZXIgaW4gbW9uc3RlcnNbaTppICsgR1JPVVBdXSBmb3IgaSBpbiByYW5nZSgwLCBsZW4obW9uc3RlcnMpLCBHUk9VUCldCgkJaWYgYmFja2dyb3VuZC5HZXRDdXJyZW50TWFwTmFtZSgpIGluIFRPV05TOgoJCQlzZWxmLmdyb3VwcyArPSBbWyhyYWNlLCBUcnVlKV0gZm9yIHJhY2UgaW4gUExBWUVSX1JBQ0VTIGlmIHJhY2UgIT0gb3duXQoJCXNlbGYueCwgc2VsZi55ID0gYmFja2dyb3VuZC5HbG9iYWxQb3NpdGlvblRvTG9jYWxQb3NpdGlvbihnbG9iYWxYLCBnbG9iYWxZKQoJCXNlbGYuc2xvdHMgPSBbXQoJCXNlbGYuZHJhd24gPSBUcnVlCgkJc2VsZi5jb3VudCA9IGxlbihzZWxmLmdyb3VwcykKCQlzZWxmLmVuZCA9IHRpbWUubW9ub3RvbmljKCkgKyBMT05HRVNUCgoJZGVmIFByb2dyZXNzKHNlbGYpOgoJCXJldHVybiBtYXgoMSAtIGxlbihzZWxmLmdyb3VwcykgLyBzZWxmLmNvdW50LCAxIC0gKHNlbGYuZW5kIC0gdGltZS5tb25vdG9uaWMoKSkgLyBMT05HRVNUKQoKCWRlZiBTdGVwKHNlbGYpOgoJCXRyeToKCQkJaWYgdGltZS5tb25vdG9uaWMoKSA+IHNlbGYuZW5kOgoJCQkJc2VsZi5ncm91cHMgPSBbXQoJCQllbGlmIG5vdCBzZWxmLmRyYXduOgoJCQkJcmV0dXJuIFRydWUKCQkJc2VsZi5fX0NsZWFyKCkKCQkJaWYgbm90IHNlbGYuZ3JvdXBzOgoJCQkJcmV0dXJuIEZhbHNlCgkJCWZvciByYWNlLCBpc1BsYXllciBpbiBzZWxmLmdyb3Vwcy5wb3AoMCk6CgkJCQlzZWxmLnNsb3RzLmFwcGVuZChGSVJTVF9TTE9UICsgcmFjZSkKCQkJCUNyZWF0ZShzZWxmLnNsb3RzWy0xXSwgcmFjZSwgaXNQbGF5ZXIsIHNlbGYueCwgc2VsZi55KQoJCQlzZWxmLmRyYXduID0gRmFsc2UKCQkJcmV0dXJuIFRydWUKCQlleGNlcHQgRXhjZXB0aW9uIGFzIGVycm9yOgoJCQlyZXR1cm4gc2VsZi5fX1N0b3AoZXJyb3IpCgoJZGVmIFJlbmRlcihzZWxmKToKCQl0cnk6CgkJCWlmIHNlbGYuZHJhd246CgkJCQlyZXR1cm4KCQkJYXBwLlNldENlbnRlclBvc2l0aW9uKGZsb2F0KHNlbGYueCksIGZsb2F0KHNlbGYueSksIGJhY2tncm91bmQuR2V0SGVpZ2h0KGZsb2F0KHNlbGYueCksIGZsb2F0KHNlbGYueSkpKQoJCQlhcHAuU2V0Q2FtZXJhKDE1MDAuMCwgMzAuMCwgMC4wLCAxMDAuMCkKCQkJY2hyLlVwZGF0ZSgpCgkJCWFwcC5SZW5kZXJHYW1lKCkKCQkJc2VsZi5kcmF3biA9IFRydWUKCQlleGNlcHQgRXhjZXB0aW9uIGFzIGVycm9yOgoJCQlzZWxmLl9fU3RvcChlcnJvcikKCglkZWYgX19DbGVhcihzZWxmKToKCQlmb3Igc2xvdCBpbiBzZWxmLnNsb3RzOgoJCQljaHIuRGVsZXRlSW5zdGFuY2Uoc2xvdCkKCQlzZWxmLnNsb3RzID0gW10KCglkZWYgX19TdG9wKHNlbGYsIGVycm9yKToKCQlkYmcuVHJhY2VFcnJvcigiVGhlIHdhcm0tdXAgc3RvcHBlZDogJXMiICUgZXJyb3IpCgkJc2VsZi5ncm91cHMgPSBbXQoJCXNlbGYuZHJhd24gPSBUcnVlCgkJc2VsZi5fX0NsZWFyKCkKCQlyZXR1cm4gRmFsc2UK"
    },
    "appwindow.py": {
     "sonuc": "f6cc44340d146f6f8b1b5e2076ebd784edc9a9a17207db88593a3f3e2b38dc88",
